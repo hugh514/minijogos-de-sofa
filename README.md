@@ -3,7 +3,7 @@
 # Almofadada
 
 **Party game 3D para jogar no PC com o celular como controle.**
-De 2 a 5 pessoas, 112 minijogos, nada para instalar no celular e nada de internet.
+De 2 a 5 pessoas, 102 minijogos, nada para instalar no celular e nada de internet.
 
 ![testes](https://github.com/hugh514/minijogos-de-sofa/actions/workflows/testes.yml/badge.svg)
 ![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)
@@ -45,26 +45,28 @@ Sem celular por perto, o teclado do PC também joga (Jogador 1 com `WASD`, `F` e
 
 ## Brincadeiras e minijogos
 
-São 112 minijogos. Cada um declara com quais brincadeiras e quantos jogadores funciona.
+São 102 minijogos. Cada um declara com quais brincadeiras e quantos jogadores funciona.
 
 | Brincadeira | Jogadores | Como funciona | Minijogos que podem sair |
 |---|---|---|---|
-| **Duelo** | 2 | Rodadas curtas, 1 ponto cada. Quem chegar ao alvo de pontos (10, ou 6 quando há poucos minijogos) vence a partida. | 56 |
-| **Cada um por si** | 2 a 5 | Todos contra todos. Com 5 no sofá, a cada rodada um descansa (rodízio) e os outros quatro jogam. O minijogo diz quem venceu a rodada, e só ele pontua. | 43 feitos para a Festa (com 3, 4 ou 5 jogadores). Com 2 jogadores, esses 43 mais os 56 do Duelo, 99 |
-| **Duplas** | 4 ou 5 | O Jogador 1 toca no celular em quem joga com ele (sem escolher, Jogador 1 e 3 contra 2 e 4). O ponto é do time. Com 5 no sofá um descansa por rodada, as duplas mudam a cada rodada e o ponto é de cada um da dupla vencedora. Nos minijogos do Duelo joga um de cada dupla, em revezamento (cada um enfrenta os dois da outra dupla), e o parceiro torce pelo celular. | Com 4: 45 feitos para a Festa mais os 56 do Duelo, 101. Com 5: os 45 da Festa |
+| **Duelo** | 2 | Rodadas curtas, 1 ponto cada. Quem chegar ao alvo de pontos (10, ou 6 quando há poucos minijogos) vence a partida. | 48 |
+| **Cada um por si** | 2 a 5 | Todos contra todos. Com 5 no sofá, a cada rodada um descansa (rodízio) e os outros quatro jogam. O minijogo diz quem venceu a rodada, e só ele pontua. | 41 feitos para a Festa (com 3, 4 ou 5 jogadores). Com 2 jogadores, esses 41 mais os 14 do Duelo que não têm versão para a turma, 55 |
+| **Duplas** | 4 ou 5 | O Jogador 1 toca no celular em quem joga com ele (sem escolher, Jogador 1 e 3 contra 2 e 4). O ponto é do time. Com 5 no sofá um descansa por rodada, as duplas mudam a cada rodada e o ponto é de cada um da dupla vencedora. Nos minijogos do Duelo joga um de cada dupla, em revezamento (cada um enfrenta os dois da outra dupla), e o parceiro torce pelo celular. | Com 4: 43 feitos para a Festa mais os do Duelo sem versão para a turma, 56. Com 5: os 43 da Festa |
 | **Todos juntos** | 2 a 5 | Cooperativo contra o jogo, em 5 noites. A equipe vence a partida se vencer mais da metade delas. | 11 |
 
-Os números acima são os do código atual: 56 minijogos só do Duelo, mais 56 feitos para a Festa (43 de Cada um por si e Duplas, 2 só de Duplas e 11 de Todos juntos), que somam os 112. Para conferir:
+Os números acima são os do código atual: 48 minijogos do Duelo, mais 54 feitos para a Festa (41 de Cada um por si e Duplas, 2 só de Duplas e 11 de Todos juntos), que somam os 102. A versão do Duelo e a da turma do mesmo minijogo nunca saem na mesma brincadeira. Para conferir:
 
 ```bash
 node --input-type=module -e "import fs from 'node:fs'; const L = await import('./logica.mjs'); for (const a of fs.readdirSync('jogos').filter(n => /^[a-z0-9-]+\.mjs/.test(n))) L.registra((await import('./jogos/' + a)).default); console.log(L.JOGOS.length, L.elegiveis('classico', 2).length, L.elegiveis('vs', 3).length, L.elegiveis('vs', 2).length, L.elegiveis('times', 4).length, L.elegiveis('times', 5).length, L.elegiveis('coop', 4).length)"
-# 112 56 43 99 101 45 11
+# 102 48 41 55 56 43 11
 ```
 
 O que o jogo tem, em resumo:
 
 - **Controle no celular feito para jogar olhando a TV:** joystick fixo com zona morta e curva de resposta, a metade da tela vale como botão, e dá para deslizar o dedo entre A e B. Há vibração em pancada forte, e no iPhone a borda da tela pisca no lugar. Detalhes em [`specs/003-controle-no-celular`](specs/003-controle-no-celular/spec.md).
-- **Cartas de poder** no Duelo, em Cada um por si e em Duplas: quem jogou e perdeu a rodada escolhe uma carta para a rodada seguinte (por exemplo Turbo, Vale dobro e Escudo de ponto).
+- **Cartas de poder** no Duelo, em Cada um por si e em Duplas: quem jogou e perdeu a rodada escolhe uma carta para a rodada seguinte (por exemplo Turbo, Vale dobro e Escudo de ponto). As cartas de ação (Sopro, Ímã, Gigante e Troca-troca) são usadas na hora que a pessoa quiser, no botão do meio do celular.
+- **Embalo:** quem fica muito atrás entra na rodada mais forte, usa a carta mais vezes, e a vitória vale mais e ainda tira ponto de quem lidera. Detalhes em [`specs/011-cartas-de-acao-e-embalo`](specs/011-cartas-de-acao-e-embalo/spec.md).
+- **Atualização com aviso:** quando os arquivos do jogo mudam, a TV e os celulares avisam e se atualizam sozinhos no menu, sem interromper a partida.
 - **Rodadas temperadas** de vez em quando (rodada de ouro, no gelo, foguete, esquerda e direita trocadas, na lua).
 - **Rotação com variedade:** o mesmo minijogo não volta cedo, e o mesmo tipo de jogo não sai duas vezes seguidas. Veja [`specs/005-rotacao-e-variedade`](specs/005-rotacao-e-variedade/spec.md).
 - **Nenhuma rodada acaba em menos de 5 segundos**, por mais que alguém aperte sem querer. Veja [`specs/006-regra-dos-5-segundos`](specs/006-regra-dos-5-segundos/spec.md).
@@ -86,10 +88,10 @@ Uma ressalva honesta: parte das especificações foi consolidada depois, a parti
 
 Os números atuais, medidos no código:
 
-- **Mais de 1850 testes** em `npm test` (motor, servidor, leitura estática da tela e do controle, e um arquivo por minijogo), em cerca de 3 minutos.
-- **10 especificações**, com critérios de aceite ligados aos testes. Onde não há teste automatizado, a tabela diz isso.
+- **Mais de 1750 testes** em `npm test` (motor, servidor, leitura estática da tela e do controle, e um arquivo por minijogo), em cerca de 3 minutos.
+- **11 especificações**, com critérios de aceite ligados aos testes. Onde não há teste automatizado, a tabela diz isso.
 - **5 registros de decisão** (ADR).
-- **13 scripts de navegador** em `e2e/`, rodados à mão com `npm run e2e`. Eles não fazem parte do CI.
+- **15 scripts de navegador** em `e2e/`, rodados à mão com `npm run e2e`. Eles não fazem parte do CI.
 - O CI (`.github/workflows/testes.yml`) roda `npm test` em Ubuntu e Windows a cada push e pull request.
 
 Onde ler mais:

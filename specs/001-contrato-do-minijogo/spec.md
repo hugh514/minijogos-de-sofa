@@ -64,7 +64,7 @@ O jogo cresce por arquivos novos em `jogos/`. Se cada minijogo falasse com o mot
 | CA-9 | `logica.test.mjs` | `rotacao: sem o campo genero vale o controle.modo; genero fora da lista fechada o registra recusa` |
 | CA-9 | `logica.test.mjs` | `rotacao: todo minijogo embutido e os da pasta jogos/ (menos os _*) tem genero da lista fechada` |
 | CA-10 | `logica-festa.test.mjs` | `festa: registra recusa o contrato festa torto` |
-| CA-11 | `jogos/bola-neve.test.mjs` | `bola-neve: roda inteiro, parado e com dedos aleatorios, sem erro` (exemplo; os 70 arquivos `jogos/*.test.mjs` de minijogos chamam `fumaca`, conferido com `grep`) |
+| CA-11 | `jogos/queimada.test.mjs` | `queimada: roda inteiro, parado e com dedos aleatorios, sem erro` (exemplo; os arquivos `jogos/*.test.mjs` de minijogos chamam `fumaca`, conferido com `grep`) |
 | CA-11 | `jogos/zumbis-coop.test.mjs` | `zumbis-coop: com 2, 3 e 4 jogadores roda inteiro, parado e com dedos aleatorios, desenhando, sem erro` (exemplo com `n` e modo da Festa) |
 | CA-12 | `tela.test.mjs` | `textoSeguro (tela): so texto e numero finito passam, o resto vira vazio` |
 | CA-12 | `tela.test.mjs` | `textoSeguro (tela): tira restos crus de dentro do texto e corta no tamanho` |

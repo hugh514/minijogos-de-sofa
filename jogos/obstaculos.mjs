@@ -20,6 +20,7 @@ export function bate(o, x, y) {
 }
 
 export default {
+  semCarta: ['troca'],       // cada um tem o seu lado: trocar de lugar nao vale
   id: 'obstaculos', genero: 'reflexo', nome: 'Pista maluca', dica: 'Joystick desvia dos blocos vermelhos, B pula as barras amarelas. Perdeu as 3 vidas, sai voando!',
   rotulo: 'vidas', duracao: LIMITE, semDash: true,
   controle: { modo: 'padrao', a: '· · ·', b: 'PULA' },

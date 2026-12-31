@@ -14,7 +14,7 @@ As moedas ganhas nas rodadas só compravam enfeite (cor, chapéu, pet, rastro, r
 ## Requisitos
 
 - RF-1. A Loja do celular tem a aba Itens, com cinco itens comprados por unidade: Bomba (30 moedas), Gelo (25), Turbo (20), Guarda-chuva (25) e Tinta (15). Cada cartão mostra o efeito, o preço e quantos o jogador tem. O estoque vai de 0 a 9 de cada e fica no perfil guardado no celular.
-- RF-2. Durante a rodada o celular mostra, no topo, uma barrinha só com os itens que o jogador tem (ícone e quantidade). Ela não cobre o joystick nem os botões. Tocar em um item manda o uso para a tela pelo mesmo caminho do controle (campos `it`, índice do item, e `ni`, contador de toques).
+- RF-2. Durante a rodada o celular mostra uma barrinha só com os itens que o jogador tem (ícone e quantidade): entre o joystick e os botões, ou no topo quando o minijogo não usa joystick. Ela não cobre o joystick nem os botões. Tocar em um item manda o uso para a tela pelo mesmo caminho do controle (campos `it`, índice do item, e `ni`, contador de toques).
 - RF-3. Quem decide é o motor (`usaItem`). Bomba: atordoa o alvo por 1,5 s (joystick zerado, botões e escolhas ignorados; o que o dedo segurava volta a valer quando passa). Gelo: congela o alvo por 2 s e deixa o chão dele liso até 3 s depois em minijogo de joystick; nos outros, 1,2 s parado. Turbo: quem usou anda mais rápido por 4 s, só em minijogo em que o motor move o boneco. Guarda-chuva: bloqueia o próximo item jogado em quem abriu, nesta rodada. Tinta: mancha a tela do celular do alvo por 3 s, sem mexer na regra.
 - RF-4. O alvo é o rival mais próximo em minijogo de joystick e o líder do placar da partida nos outros (empate vai para o próximo na roda depois de quem jogou).
 - RF-5. Limites: cada jogador usa 1 item por rodada e 3 por partida; nenhum item nos 3 primeiros segundos da rodada, na explicação, nem depois que ela acabou; quem foi atingido fica imune a outro item por 4 s (o item vai para outro rival, e sem rival livre o uso é recusado); quem está atordoado, congelado ou caído não usa.
@@ -41,7 +41,7 @@ As moedas ganhas nas rodadas só compravam enfeite (cor, chapéu, pet, rastro, r
 - CA-14. O celular desconta o estoque uma vez por confirmação da tela (RF-7).
 - CA-15. Valores tortos da rede não quebram nem gastam, no servidor e no motor (RF-9).
 - CA-16. Cada uso vira evento de som e entra no registro `p.itens` da rodada; cada item tem aviso na TV (RF-8).
-- CA-17. No navegador: compra pela Loja, barrinha no topo sem cobrir o controle, botões apagados nos 3 primeiros segundos e depois do limite, alvo atordoado sem andar, estoque descontado, aviso na TV, celular manchado de tinta, turbo apagado e bomba no líder em minijogo sem joystick (RF-1 a RF-8).
+- CA-17. No navegador: compra pela Loja, barrinha no meio sem cobrir o controle, botões apagados nos 3 primeiros segundos e depois do limite, alvo atordoado sem andar, estoque descontado, aviso na TV, celular manchado de tinta, turbo apagado e bomba no líder em minijogo sem joystick (RF-1 a RF-8).
 - CA-18. O efeito é legível do sofá e a barrinha não atrapalha o controle (RF-2, RF-8). Sem teste automatizado: conferido nos prints do `e2e/teste-itens.js`.
 
 ## Fora do escopo

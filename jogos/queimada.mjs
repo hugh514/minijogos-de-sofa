@@ -21,6 +21,7 @@ function quica(b, fundo) {          // bola arremessada: parede do fundo (ou a s
 }
 
 export default {
+  semCarta: ['troca'],       // cada um tem o seu lado: trocar de lugar nao vale
   id: 'queimada', genero: 'mira', nome: 'Queimada', dica: 'Passe por cima de uma bola para pegar e aperte Joga para acertar o outro. Pula desvia. 3 vidas cada!',
   controle: { modo: 'padrao', a: 'JOGA', b: 'PULA' }, semDash: true, rotulo: 'vidas', duracao: LIMITE,
 

@@ -122,7 +122,7 @@ async function celular(browser, botao) {
     const lin = (0.2 - 0.1) / 0.9;
     assert.ok(e.x > 0 && e.x < lin * 0.8, `${nome}: a 20% a forca deveria ser menor que a linear (${lin.toFixed(3)}), veio ${e.x}`);
     const x20 = e.x;
-    await poe(um, 2, cx + raio, cy);
+    await poe(um, 2, cx + raio + 1, cy);       // 1 px alem: o navegador arredonda a posicao do dedo
     e = await entAte(v => v.x > 0.99, `${nome}: joystick a 100%`);
     assert.equal(e.x, 1);
     await poe(um, 2, cx + raio * 0.9, cy + raio * 0.9);            // diagonal acima do raio

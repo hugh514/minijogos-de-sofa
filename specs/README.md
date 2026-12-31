@@ -50,6 +50,7 @@ Por isso, não leia estes arquivos como um documento que sempre veio antes do c�
 | [008](008-robo-de-treino/spec.md) | Robô de treino | só navegador (`e2e/teste-robo.js`) |
 | [009](009-itens-de-rodada/spec.md) | Itens de rodada | `logica-festa.test.mjs`, `controle.test.mjs`, `server.test.mjs`, `tela.test.mjs`, navegador (`e2e/teste-itens.js`) |
 | [010](010-cofre-de-perfis/spec.md) | Cofre de perfis no PC | `cofre.test.mjs`, navegador (`e2e/teste-cofre.js`) |
+| [011](011-cartas-de-acao-e-embalo/spec.md) | Cartas de ação e embalo de quem está perdendo | `cartas.test.mjs`, `embalo.test.mjs`, navegador (`e2e/teste-cartas.js`) |
 
 ## Como acrescentar uma especificação
 
