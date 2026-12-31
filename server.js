@@ -72,12 +72,14 @@ function guardaCofre(id, perfil) {
 
 // Notas dos minijogos: uma por pessoa e por minijogo (0 amei, 1 legal, 2 nao curti). Para fora so sai a contagem, nunca quem votou.
 const ARQ_NOTAS = path.join(PASTA_DADOS, 'notas.json'), MAX_NOTAS = 60;
-const JOGOS_NOTA = new Set(fs.readdirSync(path.join(__dirname, 'jogos')).filter(n => /^[a-z0-9-]+\.mjs$/.test(n)).map(n => n.slice(0, -4)));       // so recebe nota minijogo que existe
+const JOGOS_NOTA = new Set(fs.readdirSync(path.join(__dirname, 'jogos')).filter(n => /^[a-z0-9-]+\.mjs$/.test(n)).map(n => n.slice(0, -4)));       // so recebe nota minijogo que existe: os de jogos/ e os que moram no motor
+import('./logica.mjs').then(m => m.JOGOS.forEach(j => JOGOS_NOTA.add(j.id)), e => console.error('Nao consegui listar os minijogos do motor:', e.message));
+const ID_JOGO = /^[a-z0-9-]{1,40}$/;
 const notas = new Map();                        // id do minijogo -> Map(quem -> nota)
 let notasTravadas = false;
 try {
   for (const [jogo, votos] of JSON.parse(fs.readFileSync(ARQ_NOTAS, 'utf8')))
-    if (JOGOS_NOTA.has(jogo)) notas.set(jogo, new Map(votos.filter(([q, n]) => ID_COFRE.test(q) && [0, 1, 2].includes(n))));
+    if (ID_JOGO.test(jogo)) notas.set(jogo, new Map(votos.filter(([q, n]) => ID_COFRE.test(q) && [0, 1, 2].includes(n))));
 } catch (e) {
   if (e.code !== 'ENOENT') { notas.clear(); try { fs.renameSync(ARQ_NOTAS, `${ARQ_NOTAS}.estragado-${Date.now()}`); } catch { notasTravadas = true; } console.error('Nao consegui ler as notas dos minijogos:', e.message); }
 }

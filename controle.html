@@ -1369,7 +1369,7 @@ function quadro(agora) {
 // ---------- o que a tela do PC manda: modo do controle, rotulos, texto secreto, opcoes, premio ----------
 let jogando = false, versao = null, vibra, vibN = null, vibBase = false;
 // Nota do minijogo que acabou: pergunta uma vez por minijogo (a resposta fica neste celular) e o PC guarda uma nota por pessoa.
-// Divide a tela com Tire onda e Torcer. So conta toque dado 0,7 s depois de aparecer (quem ainda martela o botao da rodada nao vota sem querer) e a resposta pode ser trocada por 4 s.
+// Divide a tela com Tire onda e Torcer. So conta toque dado depois de 0,7 s sem tocar (quem ainda martela o botao da rodada nao vota sem querer) e a resposta pode ser trocada por 4 s.
 let gostouId = '', gostouEm = 0, gostouFim = 0;
 const chaveNotas = () => 'notas-' + perfil.id;       // da pessoa, nao do aparelho
 const notasMinhas = () => { try { const n = JSON.parse(localStorage.getItem(chaveNotas())); return Array.isArray(n) ? n.slice(-300) : []; } catch { return []; } };
@@ -1384,7 +1384,8 @@ function mostraGostou(g) {
 }
 for (const bt of document.querySelectorAll('#gostou button')) bt.addEventListener('click', async () => {
   const jogo = gostouId;
-  if (!jogo || performance.now() - gostouEm < 700) return;
+  if (!jogo) return;
+  if (performance.now() - gostouEm < 700) { gostouEm = performance.now(); return; }       // ainda martelando: so vale depois de uma pausa
   treme(30);
   const ok = await fetch('/nota', { method: 'POST', body: JSON.stringify({ quem: perfil.id, jogo, nota: +bt.dataset.n }) }).then(r => r.ok, () => false);
   if (!ok) return treme([30, 60, 30]);       // sem rede: a pergunta continua

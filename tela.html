@@ -1624,7 +1624,7 @@ const T_REVANCHE = 20, querRevanche = Array(SLOTS).fill(false);
 let noite;
 function zeraNoite() { noite = { seq: Array(SLOTS).fill(0), viradas: Array(SLOTS).fill(0), torcidas: Array(SLOTS).fill(0) }; querRevanche.fill(false); }
 zeraNoite();
-function recomeca() { ultimoJogado = null; reinicia(p); zeraNoite(); premios.fill(null); }
+function recomeca() { reinicia(p); zeraNoite(); premios.fill(null); }
 function medalhas() {       // ate 3 medalhas da noite no podio: so aparece quem fez alguma coisa
   const melhor = (v, min) => { const m = Math.max(...todos().map(i => v[i])); return m >= min ? { i: todos().find(i => v[i] === m), n: m } : null; };
   const s = melhor(noite.seq, 2), vi = melhor(noite.viradas, 1), t = melhor(noite.torcidas, 1);

@@ -5,9 +5,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { criaPartida, elegiveis, pesoDaNota, registra, reinicia } from './logica.mjs';
+import { JOGOS, criaPartida, elegiveis, pesoDaNota, registra, reinicia } from './logica.mjs';
 
 const PORT = 8161, URL = `http://127.0.0.1:${PORT}`, pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'almofadada-notas-'));
+const EMBUTIDOS = JOGOS.map(j => j.id);       // os que moram no motor, antes de o teste registrar outros
 const espera = ms => new Promise(r => setTimeout(r, ms));
 let proc;
 async function sobe() {
@@ -38,8 +39,8 @@ test('notas: recusa valor torto e pagina de fora, e nunca mostra quem votou', as
 test('notas: a TV e avisada na hora', async () => {
   const c = new AbortController(), r = await fetch(URL + '/eventos', { signal: c.signal }), le = r.body.getReader(); let txt = '';
   (async () => { try { for (;;) { const { value, done } = await le.read(); if (done) return; txt += Buffer.from(value); } } catch {} })();
-  await espera(150); await manda({ quem: A, jogo: 'sumo-vidas', nota: 0 }); await espera(150); c.abort();
-  assert.match(txt, /"notas":\{[^}]*"sumo-vidas":\[1,0,0\]/);
+  await espera(150); await manda({ quem: A, jogo: 'sumo', nota: 0 }); await espera(150); c.abort();
+  assert.match(txt, /"notas":\{[^}]*"sumo":\[1,0,0\]/);
 });
 
 test('notas: o sorteio adianta os amados e atrasa os que ninguem curtiu, sem tirar nenhum', () => {
@@ -60,6 +61,9 @@ test('notas: o sorteio adianta os amados e atrasa os que ninguem curtiu, sem tir
 
 test('notas: minijogo que nao existe e recusado, e arquivo estragado nao impede o servidor de abrir', async () => {
   assert.equal(await manda({ quem: A, jogo: 'nao-existe', nota: 0 }), 400);
+  const todos = [...EMBUTIDOS, ...fs.readdirSync('jogos').filter(n => /^[a-z0-9-]+\.mjs$/.test(n)).map(n => n.slice(0, -4))]; assert.ok(todos.length > 100);
+  for (const jogo of todos) assert.equal(await manda({ quem: A, jogo, nota: 0 }), 200, jogo);
+  await desce(); await sobe(); assert.deepEqual(Object.keys(await notas()).sort(), todos.sort(), 'todos sobrevivem ao reinicio');
   await desce(); const arq = path.join(pasta, 'notas.json');
   for (const lixo of ['{quebrado', '{}', '[["kart"]]', 'null']) {
     fs.writeFileSync(arq, lixo); await sobe();

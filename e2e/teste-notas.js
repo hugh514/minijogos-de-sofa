@@ -62,7 +62,7 @@ const URL = process.env.URL_JOGO || 'http://localhost:8130', FOTOS = path.join(_
   console.log('ok a pergunta convive com os outros botoes, sobrevive a falha de rede e aceita troca');
   // quem ainda esta martelando o botao quando a rodada acaba nao vota sem querer
   await tela.waitForFunction(() => window.__p.fase === 'intro', null, { timeout: 8000 });
-  await acaba('lava-festa'); await ana.evaluate(() => { const bs = [...document.querySelectorAll('#gostou button')]; for (const b of bs) b.click(); });
+  await acaba('lava-festa'); await ana.evaluate(async () => { for (let k = 0; k < 14; k++) { document.querySelectorAll('#gostou button')[k % 3].click(); await new Promise(r => setTimeout(r, 100)); } });
   await ana.waitForTimeout(400); assert.equal(await tela.evaluate(() => window.__p.notas?.['lava-festa']), undefined);
   // as respostas sao da pessoa, nao do aparelho
   assert.ok(await ana.evaluate(() => Object.keys(localStorage).some(k => /^notas-[a-z0-9]{16}$/.test(k)) && !localStorage.getItem('notas')));
