@@ -3,14 +3,14 @@
 # Almofadada
 
 **Party game 3D para jogar no PC com o celular como controle.**
-De 2 a 5 pessoas, 105 minijogos, nada para instalar no celular e nada de internet.
+De 2 a 5 pessoas, 112 minijogos, nada para instalar no celular e nada de internet.
 
 ![testes](https://github.com/hugh514/minijogos-de-sofa/actions/workflows/testes.yml/badge.svg)
 ![licença](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)
 ![three.js](https://img.shields.io/badge/three.js-0.187-black)
 ![dependências](https://img.shields.io/badge/depend%C3%AAncias-1-brightgreen)
 
-<img src="docs/prints/festa-galinhas.png" width="820" alt="Ladrão de galinhas com cinco no sofá: quatro jogam e um descansa">
+<img src="docs/prints/festa-frutas.png" width="820" alt="Luta de frutas: abacaxi, banana, morango e melancia de luvas em cima de uma tábua de cozinha">
 
 </div>
 
@@ -45,30 +45,30 @@ Sem celular por perto, o teclado do PC também joga (Jogador 1 com `WASD`, `F` e
 
 ## Brincadeiras e minijogos
 
-São 105 minijogos. Cada um declara com quais brincadeiras e quantos jogadores funciona.
+São 112 minijogos. Cada um declara com quais brincadeiras e quantos jogadores funciona.
 
 | Brincadeira | Jogadores | Como funciona | Minijogos que podem sair |
 |---|---|---|---|
 | **Duelo** | 2 | Rodadas curtas, 1 ponto cada. Quem chegar ao alvo de pontos (10, ou 6 quando há poucos minijogos) vence a partida. | 56 |
-| **Cada um por si** | 2 a 5 | Todos contra todos. Com 5 no sofá, a cada rodada um descansa (rodízio) e os outros quatro jogam. O minijogo diz quem venceu a rodada, e só ele pontua. | 37 feitos para a Festa (com 3, 4 ou 5 jogadores). Com 2 jogadores, esses 37 mais os 56 do Duelo, 93 |
-| **Duplas** | 4 ou 5 | O Jogador 1 toca no celular em quem joga com ele (sem escolher, Jogador 1 e 3 contra 2 e 4). O ponto é do time. Com 5 no sofá um descansa por rodada, as duplas mudam a cada rodada e o ponto é de cada um da dupla vencedora. Nos minijogos do Duelo joga um de cada dupla, em revezamento (cada um enfrenta os dois da outra dupla), e o parceiro torce pelo celular. | Com 4: 39 feitos para a Festa mais os 56 do Duelo, 95. Com 5: os 39 da Festa |
-| **Todos juntos** | 2 a 5 | Cooperativo contra o jogo, em 5 noites. A equipe vence a partida se vencer mais da metade delas. | 10 |
+| **Cada um por si** | 2 a 5 | Todos contra todos. Com 5 no sofá, a cada rodada um descansa (rodízio) e os outros quatro jogam. O minijogo diz quem venceu a rodada, e só ele pontua. | 43 feitos para a Festa (com 3, 4 ou 5 jogadores). Com 2 jogadores, esses 43 mais os 56 do Duelo, 99 |
+| **Duplas** | 4 ou 5 | O Jogador 1 toca no celular em quem joga com ele (sem escolher, Jogador 1 e 3 contra 2 e 4). O ponto é do time. Com 5 no sofá um descansa por rodada, as duplas mudam a cada rodada e o ponto é de cada um da dupla vencedora. Nos minijogos do Duelo joga um de cada dupla, em revezamento (cada um enfrenta os dois da outra dupla), e o parceiro torce pelo celular. | Com 4: 45 feitos para a Festa mais os 56 do Duelo, 101. Com 5: os 45 da Festa |
+| **Todos juntos** | 2 a 5 | Cooperativo contra o jogo, em 5 noites. A equipe vence a partida se vencer mais da metade delas. | 11 |
 
-Os números acima são os do código atual: 56 minijogos só do Duelo, mais 49 feitos para a Festa (37 de Cada um por si e Duplas, 2 só de Duplas e 10 de Todos juntos), que somam os 105. Para conferir:
+Os números acima são os do código atual: 56 minijogos só do Duelo, mais 56 feitos para a Festa (43 de Cada um por si e Duplas, 2 só de Duplas e 11 de Todos juntos), que somam os 112. Para conferir:
 
 ```bash
 node --input-type=module -e "import fs from 'node:fs'; const L = await import('./logica.mjs'); for (const a of fs.readdirSync('jogos').filter(n => /^[a-z0-9-]+\.mjs/.test(n))) L.registra((await import('./jogos/' + a)).default); console.log(L.JOGOS.length, L.elegiveis('classico', 2).length, L.elegiveis('vs', 3).length, L.elegiveis('vs', 2).length, L.elegiveis('times', 4).length, L.elegiveis('times', 5).length, L.elegiveis('coop', 4).length)"
-# 80 56 12 68 14 10
+# 112 56 43 99 101 45 11
 ```
 
 O que o jogo tem, em resumo:
 
-- **Controle no celular feito para jogar olhando a TV:** joystick flutuante com zona morta e curva de resposta, a metade da tela vale como botão, e dá para deslizar o dedo entre A e B. Há vibração em pancada forte, e no iPhone a borda da tela pisca no lugar. Detalhes em [`specs/003-controle-no-celular`](specs/003-controle-no-celular/spec.md).
+- **Controle no celular feito para jogar olhando a TV:** joystick fixo com zona morta e curva de resposta, a metade da tela vale como botão, e dá para deslizar o dedo entre A e B. Há vibração em pancada forte, e no iPhone a borda da tela pisca no lugar. Detalhes em [`specs/003-controle-no-celular`](specs/003-controle-no-celular/spec.md).
 - **Cartas de poder** no Duelo, em Cada um por si e em Duplas: quem jogou e perdeu a rodada escolhe uma carta para a rodada seguinte (por exemplo Turbo, Vale dobro e Escudo de ponto).
 - **Rodadas temperadas** de vez em quando (rodada de ouro, no gelo, foguete, esquerda e direita trocadas, na lua).
 - **Rotação com variedade:** o mesmo minijogo não volta cedo, e o mesmo tipo de jogo não sai duas vezes seguidas. Veja [`specs/005-rotacao-e-variedade`](specs/005-rotacao-e-variedade/spec.md).
 - **Nenhuma rodada acaba em menos de 5 segundos**, por mais que alguém aperte sem querer. Veja [`specs/006-regra-dos-5-segundos`](specs/006-regra-dos-5-segundos/spec.md).
-- **Perfil, moedas e loja** de cores, chapéus, pets que seguem o boneco na TV, rastros e pacotes de reações, salvos no próprio celular.
+- **Perfil, moedas e loja** de cores, chapéus, pets que seguem o boneco na TV, rastros e pacotes de reações, salvos no celular e também no PC: se o endereço do PC mudar, o celular pergunta "Você já jogou aqui?" e traz tudo de volta. Detalhes em [`specs/010-cofre-de-perfis`](specs/010-cofre-de-perfis/spec.md).
 - **Itens de rodada** comprados com moedas na aba Itens da Loja e usados durante a rodada pelo celular: Bomba (atordoa), Gelo (congela), Turbo, Guarda-chuva (bloqueia o próximo item) e Tinta (mancha o celular do rival). Cada um usa 1 por rodada e 3 por partida; não valem no cooperativo. Detalhes em [`specs/009-itens-de-rodada`](specs/009-itens-de-rodada/spec.md).
 - **Minijogo novo sem reiniciar:** a tela confere a pasta `jogos/` a cada 8 s e põe o arquivo novo na rotação.
 
@@ -86,17 +86,17 @@ Uma ressalva honesta: parte das especificações foi consolidada depois, a parti
 
 Os números atuais, medidos no código:
 
-- **1259 testes** em `npm test` (motor, servidor, leitura estática da tela e do controle, e um arquivo por minijogo), em cerca de 1 minuto.
-- **8 especificações**, com 120 critérios de aceite. Dezessete deles estão marcados "sem teste automatizado"; nove ficam nas specs do servidor e do controle.
+- **Mais de 1850 testes** em `npm test` (motor, servidor, leitura estática da tela e do controle, e um arquivo por minijogo), em cerca de 3 minutos.
+- **10 especificações**, com critérios de aceite ligados aos testes. Onde não há teste automatizado, a tabela diz isso.
 - **5 registros de decisão** (ADR).
-- **8 scripts de navegador** em `e2e/`, rodados à mão com `npm run e2e`. Eles não fazem parte do CI.
+- **12 scripts de navegador** em `e2e/`, rodados à mão com `npm run e2e`. Eles não fazem parte do CI.
 - O CI (`.github/workflows/testes.yml`) roda `npm test` em Ubuntu e Windows a cada push e pull request.
 
 Onde ler mais:
 
 | Documento | O que tem |
 |---|---|
-| [`specs/`](specs/README.md) | As 8 especificações, o ciclo de trabalho e a rastreabilidade critério a critério |
+| [`specs/`](specs/README.md) | As 10 especificações, o ciclo de trabalho e a rastreabilidade critério a critério |
 | [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) | Componentes, fluxo de uma entrada do celular até a TV, decisões de segurança e um diagrama |
 | [`docs/TESTES.md`](docs/TESTES.md) | A pirâmide de testes, o que cada camada garante, como rodar e um exemplo vermelho-verde |
 | [`docs/adr/`](docs/adr/) | Registros de decisão: servidor sem dependências, minijogo como contrato, trava dos 5 segundos, dificuldade do cooperativo, licenças de terceiros |
@@ -109,7 +109,20 @@ Onde ler mais:
 
 ## Prints
 
-**Versão atual, com até 5 no sofá:**
+**Os mais novos:** cada minijogo é um brinquedo no tapete da sala.
+
+| | |
+|---|---|
+| <img src="docs/prints/festa-almofadas.png" alt="Guerra de almofadas"> | <img src="docs/prints/festa-batatinha.png" alt="Batatinha frita 1, 2, 3"> |
+| **Guerra de almofadas:** cada acerto rouba uma pena | **Batatinha frita 1, 2, 3:** a batata virou, ninguém se mexe |
+| <img src="docs/prints/festa-bate-bate.png" alt="Carrinho bate-bate"> | <img src="docs/prints/festa-toupeiras.png" alt="Martelo nas toupeiras"> |
+| **Carrinho bate-bate:** de lado ou por trás vale ponto | **Martelo nas toupeiras:** cuidado com a que tem pavio |
+| <img src="docs/prints/festa-sorvete.png" alt="Torre de sorvete"> | <img src="docs/prints/coop-monstro.png" alt="Monstro do sofá"> |
+| **Torre de sorvete:** quanto mais alta, mais balança | **Monstro do sofá:** todos juntos, almofada na boca aberta |
+| <img src="docs/prints/festa-galinhas.png" alt="Ladrão de galinhas"> | <img src="docs/prints/podio-4.png" alt="Pódio na sala"> |
+| **Ladrão de galinhas:** roube do cercado dos outros | **Pódio** na sala de casa |
+
+**Mais minijogos da Festa (os prints com cinco no sofá são do visual anterior):**
 
 | | |
 |---|---|
