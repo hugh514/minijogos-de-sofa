@@ -1687,13 +1687,13 @@ buscaNotas(); $('ajRank').addEventListener('toggle', buscaNotas);       // de no
 // Versao nova no ar (o servidor avisa): no menu a tela se atualiza sozinha em T_ATUALIZA; no meio da partida so mostra o aviso, e a troca espera o menu ou um clique.
 const T_ATUALIZA = 4000;
 let versaoAberta = null, versaoNova = null, atualizaEm = 0, certezaAte = 0;
-function recarrega() { try { sessionStorage.setItem('atualizou', versaoNova.nota); } catch {} location.reload(); }
+function recarrega() { try { sessionStorage.setItem('atualizou', versaoNova.nota); if (iniciou || !modoPadrao) sessionStorage.setItem('modoAntes', escolhaModo); } catch {} location.reload(); }
 function recebeVersao(m) {
   versaoAberta ??= m.versao;
   versaoNova = m.versao === versaoAberta ? null : { nota: String(m.nota ?? '').slice(0, 140) };
   atualizaEm = 0; if (versaoNova) $('atualiza').hidden = false;
 }
-setInterval(() => {
+function pintaAtualiza() {
   if (!versaoNova) return;
   const podio = naRevanche() && p.t > T_PODIO + 8;       // no podio, depois de dar tempo de ver o resultado e pedir revanche, tambem pode trocar
   if (iniciou && !podio) atualizaEm = 0; else atualizaEm ||= performance.now() + T_ATUALIZA;
@@ -1701,8 +1701,16 @@ setInterval(() => {
   poe('atualiza', certezaAte ? '<b>A partida vai recomeçar do zero</b><small>Clique de novo para atualizar mesmo assim</small>' : iniciou && !podio ? '<b>Nova versão pronta</b><small>Entra sozinha no fim da partida</small>' : `<b>Nova versão do jogo</b>${versaoNova.nota ? `<small>${limpa(versaoNova.nota)}</small>` : ''}<small>Atualizando...</small>`);
   $('atualiza').classList.toggle('curto', iniciou);
   if (atualizaEm && performance.now() >= atualizaEm) recarrega();
-}, 500);
-$('atualiza').onclick = () => { if (!versaoNova) return; if (iniciou && !certezaAte) certezaAte = performance.now() + 5000; else recarrega(); };
+}
+setInterval(pintaAtualiza, 500);
+$('atualiza').onclick = () => { if (!versaoNova) return; 
+  if (iniciou && !certezaAte) { certezaAte = performance.now() + 5000; pintaAtualiza(); }
+  else if (!iniciou || performance.now() > certezaAte - 4200) recarrega();       // clique duplo nao confirma
+};
+try {       // depois de atualizar, a sala volta no modo que o grupo jogava e espera o anfitriao
+  const m = sessionStorage.getItem('modoAntes'); sessionStorage.removeItem('modoAntes');
+  if (Object.hasOwn(MODOS_TXT, m ?? '')) { escolhaModo = m; modoPadrao = false; semAuto = true; }
+} catch {}
 try { const nota = sessionStorage.getItem('atualizou'); sessionStorage.removeItem('atualizou'); if (nota !== null) { poe('atualiza', `<b>Jogo atualizado</b>${nota ? `<small>${limpa(nota)}</small>` : ''}`); $('atualiza').hidden = false; setTimeout(() => { $('atualiza').hidden = !versaoNova; }, 12000); } } catch {}
 
 const eventos = new EventSource('/eventos');

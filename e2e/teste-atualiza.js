@@ -49,7 +49,7 @@ const fim = c => { servidor.kill(); process.exit(c); };
   assert.deepEqual(await Promise.all(todas.map(antiga)), [true, true, true], 'ninguem recarrega no meio da partida');
   await tela.screenshot({ path: path.join(FOTOS, 'atualiza-tv.png') }); await fones[1].screenshot({ path: path.join(FOTOS, 'atualiza-celular.png') });
   // toque curto no celular e um clique na TV nao recarregam
-  await fones[1].locator('#atualiza').tap(); await tela.locator('#atualiza').click(); await tela.waitForTimeout(1500);
+  await fones[1].locator('#atualiza').tap(); await tela.locator('#atualiza').dblclick(); await tela.waitForTimeout(1500);
   await tela.locator('#atualiza', { hasText: 'recomeçar do zero' }).waitFor({ timeout: 3000 });
   assert.deepEqual(await Promise.all(todas.map(antiga)), [true, true, true], 'toque sem querer nao recarrega');
   // servidor reinicia ja com outra versao no meio da partida: ninguem recarrega, e o celular continua com o controle da rodada
@@ -67,6 +67,8 @@ const fim = c => { servidor.kill(); process.exit(c); };
   await tela.bringToFront();
   await tela.evaluate(() => { const p = window.__p; p.jogadores[0].pontos = p.alvo; Object.assign(p, { fase: 'fim', vencedor: 0, campeao: 0, campeoes: [0], t: 0 }); });
   await Promise.all([tela, fones[0]].map(f => f.waitForFunction(() => !window.__antiga, null, { timeout: 20000 })));
+  await tela.waitForFunction(() => window.__sala?.().seguidos >= 2); await tela.waitForTimeout(8000);
+  assert.deepEqual(await tela.evaluate(() => { const s = window.__sala(); return [s.escolhaModo, s.iniciou]; }), ['vs', false], 'volta no modo que o grupo jogava, sem comecar sozinho');
   console.log('ok no podio a atualizacao pendente entra');
   assert.deepEqual(erros, []);
   console.log('TUDO OK'); await browser.close(); fim(0);
