@@ -8,23 +8,23 @@ Medidos com `npm test` (Node 26, `node --test *.test.mjs jogos/*.test.mjs`), que
 
 | Camada | Arquivos | Testes |
 |---|---|---|
-| Motor | `logica.test.mjs`, `logica-festa.test.mjs`, `cartas.test.mjs`, `embalo.test.mjs`, `repetidos.test.mjs`, `rei.test.mjs` | 155 + 69 + 12 + 8 + 2 + 5 = 251 |
+| Motor | `logica.test.mjs`, `logica-festa.test.mjs`, `cartas.test.mjs`, `embalo.test.mjs`, `repetidos.test.mjs`, `rei.test.mjs`, `tabuleiro.test.mjs` | 155 + 69 + 12 + 8 + 2 + 5 + 9 = 260 |
 | Servidor | `server.test.mjs`, `cofre.test.mjs`, `notas.test.mjs` | 20 + 10 + 5 = 35 |
 | Tela e controle, por leitura estática | `tela.test.mjs`, `controle.test.mjs` | 18 + 22 = 40 |
 | Minijogos (unidade, um arquivo por minijogo) | 92 arquivos `jogos/<id>.test.mjs` | 1338 |
 | Trava dos 5 segundos, em todos os minijogos | `jogos/minimo-5s.test.mjs` | 108 |
-| **Total de `npm test`** | | **1772** |
+| **Total de `npm test`** | | **1781** |
 
 Há ainda 17 scripts de navegador em `e2e/`, que não entram nessa conta.
 
 Para refazer a medição:
 
 ```bash
-npm test            # o resumo no fim mostra "tests 1772"
+npm test            # o resumo no fim mostra "tests 1781"
 node --test jogos/*.test.mjs   # só os minijogos
 ```
 
-O número muda quando se acrescenta um minijogo. Os 1772 valem para o estado atual do ramo.
+O número muda quando se acrescenta um minijogo. Os 1781 valem para o estado atual do ramo.
 
 ## A pirâmide
 

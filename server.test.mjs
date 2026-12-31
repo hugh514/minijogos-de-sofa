@@ -282,7 +282,7 @@ test('servidor: versao forjada em /tela nao chega ao celular', async () => {
 
 test('servidor: /modo aceita cada modo do menu do celular, e nenhum outro', async () => {
   const modos = [...fs.readFileSync(new URL('./controle.html', import.meta.url), 'utf8').matchAll(/<button data-m="([a-z]+)"/g)].map(m => m[1]);
-  assert.equal(modos.length, 5);
+  assert.equal(modos.length, 6);
   const tela = escuta('/eventos'); await espera(100);
   for (const modo of [...modos, 'outro']) await pede('POST', '/modo', JSON.stringify({ j: 1, modo, comeca: true }));
   await espera(150); assert.deepEqual(tela.msgs.filter(m => m.escolha?.comeca).map(m => m.escolha.modo), modos); tela.fecha();

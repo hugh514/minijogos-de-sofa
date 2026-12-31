@@ -281,6 +281,9 @@
   .inv{padding:.15em .7em .2em;border-radius:2em;background:#210d1de6;border:.1em solid #ffffff38;font-weight:800;font-size:.95em;white-space:nowrap}
   .inv b{color:#ffd84d}
   .ptInv{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:.35em;vertical-align:-.05em;box-shadow:0 0 .5em currentColor,inset 0 -.15em 0 #0005}
+  .trilha{height:.6em;border-radius:1em;background:#ffffff2b;overflow:hidden;min-width:7em} .trilha i{display:block;height:100%;border-radius:1em;background:#ffc531}
+  #hud.noTab #placar,#hud.noTab #modChip,#hud.noTab #clima{display:none} #hud.noTab #msg{bottom:6.5%}
+  .tabu h2{margin:0 0 .3em;font-size:2.6em} .tabu .prontos.mini{flex-wrap:nowrap;gap:.7em} .tabu .jg{background:#3d1228f2;border-color:var(--cor);min-width:8.5em;padding:.4em .7em .45em} .tabu .jg em{font-size:1.05em;opacity:1;white-space:nowrap} .tabu .jg.leva{background:#ffc531;border-color:#fff} .tabu .jg.leva em,.tabu .jg.leva .nm{color:#241600 !important;-webkit-text-stroke:0;text-shadow:none}
   .anuns{display:flex;flex-direction:column;align-items:center;gap:.35em;margin-top:.7em}
   .anun{display:inline-block;padding:.08em .9em .14em;font-size:2.3em;line-height:1.1;color:#fff;background:var(--fundo,#e5383b);transform:skewX(-8deg) rotate(1.5deg);
     box-shadow:0 .12em 0 #000a,0 0 0 .06em #fff,0 0 1.4em var(--fundo,#e5383b);animation:carimbo .55s cubic-bezier(.2,1.6,.4,1) both}
@@ -392,8 +395,8 @@
 import * as THREE from '/three/three.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as clonaModelo } from 'three/addons/utils/SkeletonUtils.js';
-import { cartaLiberada, IT_CARTA, pesoDaNota, vista, timeNaRodada, criaPartida, configura, passo, entrada, reinicia, registra, pulaPara, descarta as tiraDaRotacao, tempoIntro, aguardando, moedasDaRodada, venceu, timeDe, ehCoop, elegiveis, jogavel, comMinimo, NOITES_COOP, CARTAS, JOGOS, RAIO, ITENS, itemLiberado } from '/logica.mjs';
-import { COR, ASSENTOS, chaoDaSala, geoAlmofada, geoVivo, luzAmbiente, objetosDoTapete, sala as montaSala, sofa as montaSofa, sombraContato, texturaTecido } from '/sala.mjs';
+import { bonusDado, CASAS, EFEITOS_CASA, fechaTabuleiro, T_ANTES_DE_ANDAR, T_PASSO, cartaLiberada, IT_CARTA, pesoDaNota, vista, timeNaRodada, criaPartida, configura, passo, entrada, reinicia, registra, pulaPara, descarta as tiraDaRotacao, tempoIntro, aguardando, moedasDaRodada, venceu, timeDe, ehCoop, elegiveis, jogavel, comMinimo, NOITES_COOP, CARTAS, JOGOS, RAIO, ITENS, itemLiberado } from '/logica.mjs';
+import { dado, FACE_DADO, posCasa, tabuleiro as montaTabuleiro, COR, ASSENTOS, chaoDaSala, geoAlmofada, geoVivo, luzAmbiente, objetosDoTapete, sala as montaSala, sofa as montaSofa, sombraContato, texturaTecido } from '/sala.mjs';
 
 const $ = id => document.getElementById(id);
 // @catalogo (o tela.test.mjs e o controle.test.mjs leem este trecho: so dados e funcoes sem DOM nem THREE)
@@ -1560,15 +1563,16 @@ const visto = Array(SLOTS).fill(0), conectado = Array(SLOTS).fill(false);
 let iniciou = false;
 
 // ---------- menu de modos: o Jogador 1 escolhe no celular, a espera mostra, e COMECAR (ou Enter) comeca ----------
-// Os ids sao os mesmos do servidor; 'rei' roda no motor como 'vs' com a regra do trono.
+// Os ids sao os mesmos do servidor; 'rei' e 'tabuleiro' rodam no motor como 'vs' com a regra deles (p.regra).
 const MODOS_TXT = {
   classico: ['Duelo', 'Dois no sofá. Quem fizer 10 primeiro leva'],
   vs: ['Cada um por si', 'De 2 a 5. Ponto só para quem vencer'],
   rei: ['Rei do sofá', 'Vença para tomar o trono (1 ponto) e defenda (2). Até 8'],
+  tabuleiro: ['Tabuleiro', 'Jogue o dado depois de cada minijogo. Quem vence joga o dado grande. Primeiro no sofá leva'],
   times: ['Duplas', ''],
   coop: ['Todos juntos', 'Vocês contra o jogo por 5 noites'],
 };
-const modoMotor = m => m === 'rei' ? 'vs' : m;
+const REGRAS = ['rei', 'tabuleiro'], modoMotor = m => REGRAS.includes(m) ? 'vs' : m;
 let parceiro = 2;       // quem joga com o Jogador 1 nas Duplas (indice do lugar: 1, 2 ou 3); o anfitriao escolhe no celular
 const rivais = () => [1, 2, 3].filter(i => i !== parceiro);
 const dicaModo = m => m !== 'times' ? MODOS_TXT[m][1] : seguidos() >= SLOTS ? 'Com 5: um descansa por rodada e as duplas mudam. Ponto para cada um da dupla'
@@ -1606,7 +1610,7 @@ function quebrado(modo, n) {       // o unico minijogo do modo quebrou: nao deix
 }
 function comecaPartida(teclado = false) {
   if (iniciou) return;
-  const modo = modoMotor(escolhaModo), regra = escolhaModo === 'rei' ? 'rei' : '', seg = seguidos(), n = modo === 'classico' ? 2 : modo === 'times' ? Math.min(seg, SLOTS) : seg;       // Duplas com 4 (duplas fixas) ou com 5 (um descansa e as duplas mudam)
+  const modo = modoMotor(escolhaModo), regra = REGRAS.includes(escolhaModo) ? escolhaModo : '', seg = seguidos(), n = modo === 'classico' ? 2 : modo === 'times' ? Math.min(seg, SLOTS) : seg;       // Duplas com 4 (duplas fixas) ou com 5 (um descansa e as duplas mudam)
   const falta = teclado && modo === 'classico' ? quebrado(modo, 2) : faltaPara(modo);
   if (falta) return avisa(falta);
   if (modo !== 'classico' && !elegiveis(modo, n).length) return avisa('Ainda carregando os minijogos. Tente em 5 segundos');
@@ -1671,7 +1675,8 @@ function comando(c) {
   if (c === 'menu') voltaAoMenu();
 }
 function pulaOuRecomeca() {       // no podio a partida ja acabou: pular vira recomecar do zero (senao a rodada nova abriria com o campeao em 10)
-  if (p.fase === 'fim') recomeca(); else pulaPara(p);
+  if (p.fase === 'tabuleiro') return fechaTabuleiro(p);       // pular os dados: todos vao direto para a casa final
+  if (p.fase === 'fim') recomeca(); else if (p.fase === 'resultado' && p.regra === 'tabuleiro') p.t = 99; else pulaPara(p);
 }
 
 
@@ -1789,6 +1794,7 @@ function roboJoga(agora) {
     return entrada(p, i, m);
   }
   robo.intro = 0;
+  if (p.fase === 'tabuleiro' && p.tab.etapa === 'dado' && !p.tab.parou[i] && p.t > 1) m.n = ++robo.n;       // para o dado dele
   if (p.fase !== 'jogando') return entrada(p, i, m);
   const sorte = Math.random;
   if (cartaLiberada(p, i) && sorte() < 0.2) { m.it = IT_CARTA; m.ni = ++robo.ni; }       // usa a carta de acao que pegou
@@ -2422,6 +2428,93 @@ function arrumaPalco(podio) {
   const halo = brilho(0xffd84d, 9, 0.5); halo.position.set(x1, 4.3, -1);
   palcoPecas.add(facho, halo);
 }
+// ---------- Tabuleiro: entre as rodadas os bonecos andam no caminho de almofadas ate o sofa ----------
+const ESC_TAB = 0.74;
+const noTabuleiro = () => iniciou && p.regra === 'tabuleiro' && !!p.tab && (p.fase === 'tabuleiro' || (p.fase === 'fim' && p.t <= T_PODIO));
+let mesa = null;       // montada na primeira vez que o modo abre
+const dadosTab = LUGARES.map(() => null), puloVisto = Array(SLOTS).fill(0);
+function vagas(casas) {       // quem divide a casa fica em roda; quem esta sozinho fica no meio
+  return casas.map((c, i) => {
+    const junto = casas.flatMap((o, k) => o === c ? [k] : []), k = junto.indexOf(i), a = k / junto.length * Math.PI * 2 + 0.5;
+    return junto.length < 2 ? [0, 0] : [Math.cos(a) * (junto.length > 3 ? 1.35 : 0.66), Math.sin(a) * (junto.length > 3 ? 1 : 0.58)];
+  });
+}
+function desenhaTabuleiro(dt, t) {
+  luzDoPalco(true); salaPalco.userData.anima(t);
+  const { lances, etapa, parou, grande } = p.tab, fim = p.fase === 'fim', anda = etapa === 'anda' && !fim, efeito = etapa === 'efeito' && !fim, dados = etapa === 'dado' && !fim;
+  if (!mesa) { mesa = montaTabuleiro(CASAS, EFEITOS_CASA); palco.add(mesa); }
+  if (palcoChave !== 'tabuleiro') {
+    palcoChave = 'tabuleiro'; descarta(palcoPecas); palcoPecas.clear(); palcoPecas.add(montaSofa());
+    for (const a of atores) { a.userData.aura.visible = false; a.scale.setScalar(ESC_TAB); a.userData.baseY = undefined; }
+    dadosTab.fill(null); puloVisto.fill(0);
+  }
+  if (dados && p.t < 0.1) puloVisto.fill(0);
+  const vDe = vagas(lances.map(l => l.de)), vMeio = vagas(lances.map(l => l.meio)), vPara = vagas(lances.map(l => l.para));
+  atores.forEach((ator, i) => {
+    const l = lances[i], u = ator.userData; ator.visible = !!l; u.placa.visible = !!l && (!dados && !(anda && p.t < T_ANTES_DE_ANDAR) || lances.filter(o => o.de === l.de).length < 3);       // na largada os nomes se cobriam: o painel de baixo ja diz quem e quem
+    if (dadosTab[i] && !l) dadosTab[i].visible = false;
+    if (!l) return;
+    let a = l.para, b = l.para, f = 0, va = vPara[i], vb = va, k = 0, alto = 0.9;
+    if (dados) { a = b = l.de; va = vb = vDe[i]; }
+    else if (anda) {
+      const n = l.meio - l.de, s = Math.max(0, Math.min(n, (p.t - T_ANTES_DE_ANDAR) / T_PASSO)), c = Math.min(Math.floor(s), Math.max(0, n - 1));
+      a = l.de + c; b = Math.min(l.meio, a + 1); f = s - c; k = n ? s / n : Math.max(0, Math.min(1, (p.t - T_ANTES_DE_ANDAR) / 0.6)); va = vDe[i]; vb = vMeio[i];
+      if (f > 0 && f < 1 && c + 1 !== puloVisto[i]) { puloVisto[i] = c + 1; voz(hz(67 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21][c % 10]), 0.09, 'triangle', i === grande ? 0.12 : 0.06); }
+    } else if (efeito) {
+      a = l.meio; b = l.para; f = k = Math.max(0, Math.min(1, (p.t - 0.5) / 0.55)); va = vMeio[i]; vb = vPara[i]; alto = l.efeito === 'mola' ? 3 : 1.1;
+      if (a !== b && f > 0 && puloVisto[i] !== 99) { puloVisto[i] = 99; l.efeito === 'mola' ? voz(260, 0.35, 'sine', 0.2, 0, busFx, 780) : voz(420, 0.4, 'sine', 0.2, 0, busFx, 130); fumaca(ator.position.x, 0.7, ator.position.z, 0xffffff, 10, 3); vibra(i, [60, 40, 90]); }
+    }
+    if (!anda || !(b > a)) k = anda || efeito ? k : 1;
+    const A = posCasa(a, CASAS), B = posCasa(b, CASAS), ox = va[0] + (vb[0] - va[0]) * k, oz = va[1] + (vb[1] - va[1]) * k, noAr = a !== b && f > 0 && f < 1 ? Math.sin(f * Math.PI) * alto : 0;
+    const chao = A.y + (B.y - A.y) * f, sentado = b >= CASAS && f >= 1, x = A.x + (B.x - A.x) * f + ox, z = A.z + (B.z - A.z) * f + oz;
+    u.baseY = chao + RAIO * ESC_TAB; ator.position.set(x, u.baseY + noAr, z);
+    const vira = noAr && Math.abs(B.x - A.x) > 0.1 ? Math.sign(B.x - A.x) * 0.9 : 0; u.corpo.rotation.y = giraPara(u.corpo.rotation.y, vira, dt * 12);
+    anima(ator, { vel: 0, y: noAr, vy: noAr ? Math.cos(f * Math.PI) * 6 : 0, vivo: true, humor: sentado || (efeito && l.efeito === 'mola') ? 'feliz' : efeito && (l.efeito === 'furo' || l.puxado) ? 'triste' : 'normal' }, dt, t);
+    // dado em cima da cabeca: gira ate o toque, mostra o numero e some quando a pessoa sai andando
+    const g = i === grande;
+    if (!dadosTab[i] || dadosTab[i].userData.g !== g) {
+      dadosTab[i]?.removeFromParent(); if (dadosTab[i]) descarta(dadosTab[i]);
+      const d = dadosTab[i] = new THREE.Group(), cubo = dado(cores[i], (cores[i] >> 16) * 0.3 + (cores[i] >> 8 & 255) * 0.59 + (cores[i] & 255) * 0.11 > 165 ? 0x2a1020 : 0xfff6e0); d.add(cubo); d.userData = { g, cubo, estalo: 0 }; palcoPecas.add(d);
+    }
+    const d = dadosTab[i], { cubo } = d.userData, some = dados ? 1 : anda ? Math.max(0, 1 - Math.max(0, p.t - T_ANTES_DE_ANDAR + 0.25) * 5) : 0;
+    d.visible = l.dado > 0 && some > 0; if (!d.visible) return;
+    const casa0 = posCasa(l.de, CASAS), irmaos = lances.flatMap((o, q) => o.de === l.de && o.dado ? [q] : []), lado = irmaos.indexOf(i) - (irmaos.length - 1) / 2;       // quem divide a casa abre os dados em leque
+    d.position.set(casa0.x + lado * 1.45, casa0.y + 2.7 + (irmaos.indexOf(i) % 2) * 0.9, casa0.z - 0.2); d.rotation.x = -0.62;
+    if (parou[i]) {
+      const [rx, ry] = FACE_DADO[l.dado], q = Math.min(1, dt * 18); cubo.rotation.x += (rx - cubo.rotation.x) * q; cubo.rotation.y += (ry - cubo.rotation.y) * q; cubo.rotation.z *= 1 - q;
+      if (!d.userData.parado) { d.userData.parado = true; d.userData.estalo = 1; cubo.rotation.set(rx + 0.9, ry - 0.9, 0.5); voz(hz(g ? 84 : 76), 0.16, 'square', 0.07); particulas(x, d.position.y, z, g ? 0xffc531 : cores[i], g ? 26 : 12, 5); vibra(i, [40]); }
+    } else { d.userData.parado = false; cubo.rotation.x = t * 7 + i; cubo.rotation.y = t * 9 + i * 2; cubo.rotation.z = Math.sin(t * 5 + i) * 0.6; }
+    d.userData.estalo = Math.max(0, d.userData.estalo - dt * 3);
+    d.scale.setScalar((g ? 1.35 : 0.85) * some * (1 + d.userData.estalo * 0.45));
+  });
+  if (fim && Math.random() < dt * 45) solta(5.3 + (Math.random() - 0.5) * 8, 7 + Math.random() * 2, 1 + (Math.random() - 0.5) * 4, CONFETE[Math.floor(Math.random() * CONFETE.length)], true, 2);
+  camera.position.set(Math.sin(t * 0.2) * 0.4, 16.4, 20.6); camera.lookAt(0, 0, 6.3);
+}
+// O que aconteceu com cada um, em palavras: a TV e o celular dizem a mesma coisa.
+function fraseTab(i) {
+  const { lances, etapa, parou, grande } = p.tab, l = lances[i], puxou = lances.some(o => o.puxado);
+  if (!l.dado) return 'saiu do sofá';
+  if (etapa === 'dado' && !parou[i]) return i === grande ? 'dado grande' : 'dado pequeno';
+  if (etapa !== 'efeito' && p.fase !== 'fim') return `tirou ${l.dado}${l.bonus ? ` e mais ${l.bonus}` : ''}`;
+  if (l.para >= CASAS) return 'chegou no sofá!';
+  if (l.efeito === 'mola') return 'mola, mais 2';
+  if (l.efeito === 'furo') return 'furou, volta 2';
+  if (l.puxado) return 'ímã, volta 2';
+  if (l.efeito === 'carta') return 'ganhou uma carta';
+  if (l.efeito === 'ima') return puxou ? 'ímã em quem lidera' : 'ímã sem alvo';
+  return l.para === CASAS - 1 ? 'na porta do sofá' : 'casa ' + l.para;
+}
+function painelTab() {
+  const { etapa, grande, lances } = p.tab, chegou = lances.findIndex(l => l.para >= CASAS);
+  const tit = p.fase === 'fim' && chegou >= 0 ? `${limpa(nome(chegou))} chegou no sofá!` : etapa === 'dado' ? 'Parem o dado no celular' : '';
+  return `<div class="tabu">${tit ? `<h2 class="tit">${tit}</h2>` : ''}<div class="prontos mini">${todos().map(i => `<div class="jg${i === grande ? ' leva' : ''}" style="--cor:${css(i)}">${nomeHtml(i)}<em>${fraseTab(i)}</em></div>`).join('')}</div></div>`;
+}
+function celularNoTab(i) {
+  const { etapa, parou, grande, lances } = p.tab, frase = fraseTab(i);
+  if (p.fase === 'tabuleiro' && etapa === 'dado' && !parou[i]) return { modo: 'botao', a: 'Parar o dado', texto: i === grande ? 'Você venceu: dado grande, de 3 a 6' : 'Dado pequeno, de 1 a 3', opcoes: undefined };
+  return { modo: 'espera', texto: frase[0].toUpperCase() + frase.slice(1) + (etapa !== 'dado' && lances[i].para < CASAS - 1 && etapa !== 'anda' ? `. Faltam ${CASAS - lances[i].para}` : ''), opcoes: undefined };
+}
+window.__tab = () => ({ no: noTabuleiro(), visivel: !!mesa?.visible, bonecos: todos().map(i => atores[i].position.toArray().map(v => +v.toFixed(2))) });
 const v3 = new THREE.Vector3(), v4 = new THREE.Vector3();
 function desenhaPalco(dt, t, podio) {
   luzDoPalco(true); salaPalco.userData.anima(t);
@@ -2758,7 +2851,7 @@ function desenha(dt, t) {
   const eventos = p.eventos.splice(0);
   for (const ev of eventos) SONS[ev]?.();
   if (iniciou) vibracoes(eventos);
-  const podio = iniciou && p.fase === 'fim' && p.t > T_PODIO, noPalco = !iniciou || podio;
+  const podio = iniciou && p.fase === 'fim' && p.t > T_PODIO, noTab = noTabuleiro(), noPalco = !iniciou || podio || noTab;
   mundo.visible = !noPalco; palco.visible = noPalco;
 
   const acabou = p.fase === 'resultado' || p.fase === 'fim';
@@ -2795,7 +2888,9 @@ function desenha(dt, t) {
     if (a.rastro > 0 && j.vivo && !noPalco) { a.rastro -= dt; fumaca(j.x, 0.35 + j.y, j.z, cores[i], 1, 0.8, 1); }
   });
 
-  if (noPalco) { desenhaPalco(dt, t, podio); camPropria = false; }
+  if (mesa) mesa.visible = noTab;
+  salaPalco.userData.trecos.visible = !noTab;
+  if (noPalco) { if (noTab) desenhaTabuleiro(dt, t); else desenhaPalco(dt, t, podio); camPropria = false; }
   else {
     luzDoPalco(false);
     desenhaBase(dt, t);
@@ -2829,7 +2924,7 @@ function desenha(dt, t) {
   }
   if (noPalco) { cena.fog.near = 60; cena.fog.far = 260; }
   itensNaTela(dt, t, noPalco);
-  acompanha(dt, t, noPalco, podio);
+  acompanha(dt, t, noPalco, podio || noTab);
   moveParticulas(dt);
   animaReacoes(dt); animaCoroa();
   if (divide) {                       // tela dividida: metade esquerda = jogador 1, direita = jogador 2
@@ -2848,7 +2943,7 @@ function desenha(dt, t) {
 // ---------- premios, HUD e o que vai para a tela de cada celular ----------
 const sessao = Date.now().toString(36);
 const premios = Array(SLOTS).fill(null);
-let rodadaPremiada = 0;
+let rodadaPremiada = 0, tituloPremiado = 0;
 // partidas ganhas: o Classico e a Festa tem cada um o seu placar (chaves diferentes no localStorage)
 const leVitorias = chave => { try { const v = JSON.parse(localStorage.getItem(chave)); return LUGARES.map(i => Number(v?.[i]) || 0); } catch { return Array(SLOTS).fill(0); } };
 const vitoriasPor = { vitorias: leVitorias('vitorias'), vitoriasFesta: leVitorias('vitoriasFesta') };
@@ -2856,6 +2951,12 @@ const chaveVitorias = () => p.modo === 'classico' ? 'vitorias' : 'vitoriasFesta'
 const vitoriasDoModo = () => vitoriasPor[chaveVitorias()];
 
 function premia() {
+  if (p.fase === 'fim' && p.regra === 'tabuleiro' && rodadaPremiada === p.rodada && tituloPremiado !== p.rodada) {       // a rodada ja foi paga no resultado: agora so o titulo
+    tituloPremiado = p.rodada;
+    premios.fill(null);
+    for (const i of p.campeoes ?? []) { premios[i] = { id: `${sessao}-${p.rodada}-t`, valor: 30, partida: true, titulo: true }; vitoriasDoModo()[lugar(i)]++; }
+    try { localStorage.setItem(chaveVitorias(), JSON.stringify(vitoriasDoModo())); } catch {}
+  }
   if ((p.fase !== 'resultado' && p.fase !== 'fim') || rodadaPremiada === p.rodada) return;
   rodadaPremiada = p.rodada;
   const v = p.vencedor, campeoes = p.fase === 'fim' ? p.campeoes ?? [] : [];
@@ -2886,15 +2987,17 @@ function cartaCelular(i) {
   const j = p.jogadores[i], k = cartaDe(j.carta);
   return k ? { id: k.id, nome: k.nome, cor: VISUAL_CARTA[k.id]?.[0], acao: k.acao, usada: k.acao && j.cartaUsada, usos: k.acao ? Math.max(0, 1 + (j.embalo ?? 0) - (j.cartaUsos ?? 0)) : undefined, pode: k.acao && cartaLiberada(p, i) } : undefined;
 }
+const DICA_TAB = { dobro: 'Venceu, anda mais 2', escudo: 'Tira o dado grande. 1 por partida' };
 const fraseOferta = i => {
   const { embalo = 0, oferta } = p.jogadores[i], usa = oferta?.some(id => cartaDe(id)?.acao);
+  if (embalo && p.regra === 'tabuleiro') return `Você está no embalo: vencer anda mais ${embalo}`;
   return embalo > 1 ? `Embalo total: ${usa ? '3 usos, e ' : ''}vencer rouba ponto do líder` : embalo ? `Você está no embalo: ${usa ? '2 usos e ' : ''}vitória vale mais 1` : 'Escolha sua carta';
 };
 function ofertaCelular(i) {
   const lista = p.jogadores[i].oferta?.map(cartaDe).filter(Boolean) ?? [];
   if (!lista.length || p.fase !== 'intro') return null;
   return { modo: 'opcoes', texto: fraseOferta(i), opcoes: [...lista.map(k => k.nome), 'Não quero carta'],
-    cartas: lista.map(k => ({ id: k.id, nome: k.nome, dica: k.dica, acao: k.acao, cor: VISUAL_CARTA[k.id]?.[0] })) };
+    cartas: lista.map(k => ({ id: k.id, nome: k.nome, dica: p.regra === 'tabuleiro' ? DICA_TAB[k.id] ?? k.dica : k.dica, acao: k.acao, cor: VISUAL_CARTA[k.id]?.[0] })) };
 }
 
 // Itens de rodada no celular: m = quais valem agora (um bit por item de ITENS; sem m, item nao vale nesta rodada e a barrinha some), n = usos que o
@@ -2912,7 +3015,7 @@ function celularDaEspera(i) {
   const auto = autoSeg() || null, seg = seguidos();
   // qtd: quantos minijogos cada brincadeira tem com quem esta no sofa agora; nomes e cores: para as pilulas de quem esta conectado
   const qtd = { classico: elegiveis('classico', 2).length, vs: elegiveis('vs', Math.max(2, seg)).length, times: elegiveis('times', seg >= SLOTS ? SLOTS : 4).length, coop: elegiveis('coop', Math.max(2, seg)).length };
-  qtd.rei = qtd.vs;
+  qtd.rei = qtd.tabuleiro = qtd.vs;
   return { jogo: '', modo: 'espera', texto: agora, sala: { modo: escolhaModo, par: parceiro + 1, on: conectado.slice(), seg, auto, qtd, nomes: LUGARES.map(nome), cores: LUGARES.map(css),
     faltas: Object.fromEntries(Object.keys(MODOS_TXT).map(m => [m, faltaPara(m)])) } };
 }
@@ -2929,7 +3032,7 @@ function ctlCelular(j) {       // o desenho do controle que o celular mostra na 
     opcoes: Array.isArray(ctl.opcoes) ? ctl.opcoes.slice(0, 4).map(o => rotulo(o, 16)) : undefined };
 }
 function fraseDoFim(i) {       // o que o celular de cada um diz quando a rodada acaba
-  if (venceu(p, i)) return p.modo === 'times' ? 'Ponto da sua dupla!' : ehCoop(p) ? 'Deu certo, equipe!' : 'Ponto seu!';
+  if (venceu(p, i)) return p.regra === 'tabuleiro' ? (p.escudoSegurou ? 'Venceu, mas o escudo segurou' : 'Você venceu! Dado grande') : p.modo === 'times' ? 'Ponto da sua dupla!' : ehCoop(p) ? 'Deu certo, equipe!' : 'Ponto seu!';
   if (p.vencedor === undefined) return '';
   if (descansou(i)) return p.fase === 'fim' ? 'Acabou a partida' : 'Você volta na próxima rodada';
   if (ehCoop(p)) return 'Não foi dessa vez';
@@ -2978,6 +3081,7 @@ function mandaCelulares(agora) {
     const oferta = ofertaCelular(i);
     if (oferta) Object.assign(e, oferta);
     else if (naRevanche()) Object.assign(e, celularDoPodio(i));
+    else if (noTabuleiro()) Object.assign(e, celularNoTab(i));
     else if (fimRodada) Object.assign(e, { modo: 'espera', texto: fraseDoFim(i), opcoes: undefined });
     e.carta = cartaCelular(i);
     e.partida = iniciou && !atualizaEm || undefined;       // na hora de atualizar os celulares trocam junto
@@ -3025,11 +3129,11 @@ function ilustra(j) {       // celular em miniatura com o controle que o minijog
 }
 function cartaoJogo(j, quase, completo) {       // apresentacao do minijogo; completo = esperando os dois apertarem PRONTO
   const qs = quase.flatMap((q, i) => (q ? [i] : []));       // quem fecha a partida se vencer esta rodada
-  const falta = p.mod?.pontos > 1 || qs.includes(p.rei) ? 'a uma vitória do título' : 'a um ponto do título';
+  const falta = p.regra === 'tabuleiro' || p.mod?.pontos > 1 || qs.includes(p.rei) ? 'a uma vitória do título' : 'a um ponto do título';
   const mp = !qs.length ? '' : qs.length > 1 && qs.length === quase.length ? (qs.length === 2 ? `Os dois ${falta}!` : `Todo mundo ${falta}!`)
     : (timesFixos() ? NOME_TIME[timeDe(p, qs[0])] : qs.map(i => limpa(nome(i))).join(' e ')) + (qs.length > 1 && !timesFixos() ? ' estão ' : ' está ') + falta + '!';
   const faixaMp = mp ? `<div class="mp tit">${mp}</div><br>` : '';
-  const tempero = p.mod ? `<div class="mod tit">${limpa(textoSeguro(p.mod.nome, 20))}<small>${limpa(textoSeguro(p.mod.dica, 30))}</small></div>` : '';
+  const tempero = p.mod ? `<div class="mod tit">${limpa(textoSeguro(p.mod.nome, 20))}<small>${p.regra === 'tabuleiro' && p.mod.pontos > 1 ? 'Quem vence anda mais 2' : limpa(textoSeguro(p.mod.dica, 30))}</small></div>` : '';
   const coop = ehCoop(p) ? '<div class="coop tit">Todo mundo do mesmo lado</div><br>' : '';
   const nomeJ = limpa(textoSeguro(j.nome, 40)), dica = limpa(doJogo(j.dica, 200));
   if (!completo) return `<div class="cx mini">${coop}<h2 class="tit">${nomeJ}</h2><p>${dica}</p>${tempero}</div>`;
@@ -3043,6 +3147,7 @@ function cartaoJogo(j, quase, completo) {       // apresentacao do minijogo; com
   const vale = p.mod?.pontos > 1 ? 'Vale ' + p.mod.pontos + ' pontos.' : 'Vale 1 ponto.';
   const obs = (j.duracao > 0 ? `${Math.round(j.duracao)} segundos. ` : '') + (ehCoop(p) ? (p.mod?.pontos > 1 ? `Venceram juntos, ${p.mod.pontos} pontos para cada um. Falharam, ninguém leva` : 'Venceram juntos, ponto para todos. Falharam, ninguém leva')
     : timesFixos() ? `${p.mod?.pontos > 1 ? 'Vale ' + p.mod.pontos + ' pontos para o time.' : 'Ponto para o time.'} ${p.alvo} e a dupla leva`
+    : p.regra === 'tabuleiro' ? 'Quem vence joga o dado grande. Primeiro no sofá leva'
     : p.regra === 'rei' ? `${p.mod?.pontos > 1 ? `Vale ${p.mod.pontos} pontos` : 'Vale 1 ponto'}, e defender o trono vale mais 1. ${p.alvo} e acabou`
     : rodizioDuplas() ? `${p.mod?.pontos > 1 ? p.mod.pontos + ' pontos' : 'Ponto'} para cada um da dupla. ${p.alvo} e acabou` : `${vale} ${p.alvo} e acabou`);
   const descansa = todos().filter(i => p.duelo && !p.duelo.includes(i));
@@ -3180,13 +3285,13 @@ function hud(agora) {
   const j = p.jogo, pts = p.jogadores.map(x => x.pontos), v = p.vencedor;
   const podio = p.fase === 'fim' && p.t > T_PODIO, fimRodada = p.fase === 'resultado' || p.fase === 'fim';
   const alvo = p.modo === 'coop' ? NOITES_COOP : p.alvo;       // no coop a partida acaba em 5 noites, nao no alvo de pontos
-  const quase = pts.map((n, i) => n < alvo && n >= alvo - (p.mod?.pontos ?? 1) - (p.rei === i ? 1 : 0) && p.fase !== 'fim');       // numa rodada que vale mais, quem esta a 2 tambem fecha
+  const quase = pts.map((n, i) => n < alvo && n >= alvo - (p.regra === 'tabuleiro' ? 3 + bonusDado(p, i) : (p.mod?.pontos ?? 1) + (p.rei === i ? 1 : 0)) && p.fase !== 'fim');       // numa rodada que vale mais, quem esta a 2 tambem fecha
 
   // placar: um cartao por jogador, com as estrelas da partida (o primeiro span e sempre o nome do jogador 1)
   const mini = p.jogadores.length > 2, times = p.modo === 'times';
   const tm = i => (times ? timeNaRodada(p, i) : -1);       // time de cada um nesta rodada (nas Duplas com 5 muda a cada rodada, e quem descansa nao tem)
   const cartao = i => `<div class="cartao ${i % 2 ? 'dir' : 'esq'}${deFora(i) && !fimRodada ? ' fora' : ''}${mini ? ' mini' : ''}${tm(i) >= 0 ? ' time' : ''}${quase[i] ? ' quase' : ''}${p.rei === i ? ' rei' : ''}" data-i="${i}" style="--cor:${css(i)}${tm(i) >= 0 ? ';--time:' + hex(TIMES[tm(i)]) : ''}"><div class="rosto"><b></b><b></b></div>` +
-    `<div class="info">${nomeHtml(i)}<div class="pips">${Array.from({ length: alvo }, (_, k) => `<i class="${k < pts[i] ? 'on' : ''}${k === pts[i] - 1 && pts[i] > pontosVistos[i] ? ' novo' : ''}"></i>`).join('')}</div></div>` +
+    `<div class="info">${nomeHtml(i)}${p.regra === 'tabuleiro' ? `<div class="trilha"><i style="width:${(pts[i] / alvo * 100).toFixed(0)}%"></i></div>` : `<div class="pips">${Array.from({ length: alvo }, (_, k) => `<i class="${k < pts[i] ? 'on' : ''}${k === pts[i] - 1 && pts[i] > pontosVistos[i] ? ' novo' : ''}"></i>`).join('')}</div>`}</div>` +
     `<div class="num tit">${pts[i]}</div>${extras(i)}</div>`;
   poe('placar', mini ? `<div class="lado">${todos().filter(i => i % 2 === 0).map(cartao).join('')}</div><div class="lado">${todos().filter(i => i % 2).map(cartao).join('')}</div>` : cartao(0) + cartao(1));
   $('placar').classList.toggle('cinco', p.jogadores.length > 4);
@@ -3213,7 +3318,9 @@ function hud(agora) {
   // cartao de apresentacao (fica ate os dois apertarem PRONTO), contagem, e o aviso grande que o minijogo pede (texto puro)
   const naIntro = iniciou && p.fase === 'intro', explica = naIntro && aguardando(p);
   let msg = '';
-  if (explica) msg = cartaoJogo(j, quase, true);
+  $('hud').classList.toggle('noTab', noTabuleiro());
+  if (noTabuleiro()) msg = painelTab();
+  else if (explica) msg = cartaoJogo(j, quase, true);
   else if (naIntro && tempoIntro(p) > 0.5) msg = cartaoJogo(j, quase, false);
   else if (p.fase === 'jogando' && doJogo(p.dados.aviso)) msg = `<span class="grande tit" style="color:${String(p.dados.avisoCor ?? '#fff').replace(/[^#\w(),.% ]/g, '')}">${limpa(rotulo(doJogo(p.dados.aviso), 120))}</span>`;
   poe('msg', msg);
@@ -3235,12 +3342,13 @@ function hud(agora) {
   const camp = p.campeoes ?? [], juntos = camp.length === p.jogadores.length, cc = camp.length ? (timesFixos() ? hex(TIMES[timeDe(p, camp[0])]) : css(camp[0])) : css(0);
   const donoEscudo = (p.anuncios ?? []).find(a => a.tipo === 'escudo')?.quem, escudo = donoEscudo !== undefined;
   const gradEquipe = p.jogadores.length > 2 ? ` style="background:linear-gradient(90deg,${todos().map(css).join(',')})"` : ` style="--c0:${css(0)};--c1:${css(1)}"`;
-  if (p.fase === 'fim' && !podio) res = `<div class="faixa tit" style="--cor:${cc}">Acabou!</div>` + anuncios();
+  if (p.fase === 'fim' && !podio && !noTabuleiro()) res = `<div class="faixa tit" style="--cor:${cc}">Acabou!</div>` + anuncios();
   if (p.fase === 'resultado') res = (v >= 0 && ehCoop(p) ? `<div class="faixa tit equipe"${gradEquipe}>Deu certo!</div><small>Ponto e 10 moedas para todo mundo</small>`
     : v < 0 && ehCoop(p) ? '<div class="faixa tit">Não foi dessa vez</div><small>3 moedas de consolo para cada um</small>'
     : v < 0 ? '<div class="faixa tit">Empatou!</div><small>5 para cada um</small>'
     : times && escudo ? `<div class="faixa tit" style="--cor:${hex(TIMES[v])}">${NOME_TIME[v]} venceu, mas o escudo de ${limpa(nome(donoEscudo))} segurou!</div><small>Ponto bloqueado, 10 moedas para cada um da dupla</small>`
     : times ? `<div class="faixa tit" style="--cor:${hex(TIMES[v])}">Ponto do ${NOME_TIME[v]}!</div><small>+10 para cada um da dupla</small>`
+    : p.regra === 'tabuleiro' ? `<div class="faixa tit" style="--cor:${css(v)}">${limpa(nome(v))} venceu${escudo ? `, mas o escudo de ${limpa(nome(donoEscudo))} segurou` : ''}!</div><small>${escudo ? 'Sem dado grande nesta rodada' : `Dado grande para ${limpa(nome(v))}`}</small>`
     : escudo ? `<div class="faixa tit" style="--cor:${css(v)}">${limpa(nome(v))} venceu, mas o escudo${p.modo === 'classico' ? '' : ' de ' + limpa(nome(donoEscudo))} segurou!</div><small>Ponto bloqueado, 10 moedas para ${limpa(nome(v))}</small>`
     : `<div class="faixa tit" style="--cor:${css(v)}">Ponto de ${limpa(nome(v))}!</div><small>+10 para ${limpa(nome(v))}, +3 de consolo</small>`) + anuncios();
   poe('resultado', res);
@@ -3269,7 +3377,7 @@ function hud(agora) {
   if (p.fase !== faseVista) {
     faseVista = p.fase;
     if (iniciou && p.fase === 'jogando') guarda('historico-minijogos', JSON.stringify(p.historico));       // so a rodada que de fato comecou
-    if (iniciou && fimRodada) { ultimoJogado = { id: p.jogo.id, nome: textoSeguro(p.jogo.nome, 40), quem: [...(p.duelo ?? todos())] }; voaMoedas(); }
+    if (iniciou && fimRodada) { ultimoJogado = { id: p.jogo.id, nome: textoSeguro(p.jogo.nome, 40), quem: [...(p.duelo ?? todos())] }; if (!noTabuleiro()) voaMoedas(); }
   }
 }
 

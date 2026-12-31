@@ -53,6 +53,7 @@ Por isso, não leia estes arquivos como um documento que sempre veio antes do c�
 | [011](011-cartas-de-acao-e-embalo/spec.md) | Cartas de ação e embalo de quem está perdendo | `cartas.test.mjs`, `embalo.test.mjs`, navegador (`e2e/teste-cartas.js`) |
 | [012](012-notas-dos-minijogos/spec.md) | Notas dos minijogos | `notas.test.mjs`, navegador (`e2e/teste-notas.js`) |
 | [013](013-rei-do-sofa/spec.md) | Rei do sofá | `rei.test.mjs`, navegador (`e2e/teste-rei.js`) |
+| [014](014-tabuleiro/spec.md) | Tabuleiro | `tabuleiro.test.mjs`, navegador (`e2e/teste-tabuleiro.js`) |
 
 ## Como acrescentar uma especificação
 
