@@ -24,6 +24,7 @@ Com dezenas de minijogos e partidas de 10 pontos, um sorteio simples repete o me
 - RF-9. Com menos de 8 minijogos elegíveis, um que volta na mesma partida volta com um modificador diferente do da vez anterior. Com menos de 6, o alvo da partida é 6 pontos em vez de 10 (`p.alvo`).
 - RF-10. No cooperativo, as 5 noites cobrem os minijogos cooperativos distintos antes de repetir um, e a repetida vem com modificador. A rodada de ouro não sai no cooperativo.
 - RF-11. Modificadores (`ouro`, `gelo`, `foguete`, `espelho`, `lua`) ficam desligados por padrão, só aparecem depois das primeiras rodadas quando a tela os liga e respeitam o minijogo: os que mexem no movimento não vão para minijogo sem movimento, e `semMod` lista os que um minijogo recusa.
+- RF-13. As duas versões do mesmo minijogo (a do Duelo e a da turma, `versaoDeFesta`) nunca entram na rotação do mesmo modo: onde cabe a da turma, a de dois fica só no Duelo.
 - RF-12. Montar o baralho com 120 minijogos é rápido, no pior caso (todos do mesmo gênero e modo).
 
 ## Critérios de aceite
@@ -48,6 +49,7 @@ Com dezenas de minijogos e partidas de 10 pontos, um sorteio simples repete o me
 - CA-18. Modificadores ficam desligados por padrão, ligados aparecem depois da 2ª rodada e respeitam o minijogo; ouro vale 2 pontos, espelho inverte, gelo escorrega (RF-11).
 - CA-19. `semMod` recusa os modificadores que não fazem sentido no minijogo, também na repetição, e o `zumbis-coop` declara `semMod` para `espelho` e `foguete` (RF-11).
 - CA-20. Montar o baralho com 120 minijogos é rápido (RF-12).
+- CA-22. Nenhum modo junta as duas versões do mesmo minijogo, e todos os modos continuam com variedade (RF-13). `repetidos.test.mjs`.
 - CA-21. O histórico é gravado e lido do `localStorage` pela tela (RF-5). Sem teste automatizado: os testes cobrem o motor recebendo o histórico, não a leitura e a escrita no navegador.
 
 ## Fora do escopo

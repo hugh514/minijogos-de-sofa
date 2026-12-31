@@ -198,6 +198,8 @@ dobro e escudo mexem no ponto, moedas no prêmio; turbo, dash e pulo multiplicam
 do movimento padrão, e só são oferecidas em minijogo de joystick (`controle.modo` `'padrao'` sem `semMovimento`; dash pede empurrão e pulo pede pulo).
 Elas não mexem em `j.turbo`, então minijogo que usa `j.turbo` continua igual. Durante a explicação a escolha das cartas usa o mesmo `op/nop`
 do celular, mas `j.escolha` do minijogo só recebe toques na fase `'jogando'`, como antes (para quem tinha carta, a partir de 0,35 s de rodada: um toque atrasado na carta não vira resposta). Evento novo de som: `'carta'` (o motor emite).
+As cartas de ação (`'sopro' 'ima' 'gigante' 'troca'`) são usadas durante a rodada pelo botão do meio do celular e só saem em minijogo de joystick; elas mexem em `x`, `z`, `vx` e `vz` do boneco, como um empurrão. Para não oferecer uma delas no seu minijogo, ponha o id em `semCarta`.
+Minijogo com versão para dois e para a turma usa o mesmo id com `-festa` no fim: o motor não deixa as duas saírem no mesmo modo.
 
 ## Modo Festa (2 a 5 jogadores)
 

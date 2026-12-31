@@ -36,6 +36,9 @@ export function venceu(p, i) {
   if (ehCoop(p)) return true;
   return p.modo === 'times' ? v === timeNaRodada(p, i) : v === i;
 }
+// O mesmo jogo em versao para a turma: o id de sempre com "-festa", menos estes.
+const OUTRO_NOME = { bomba: 'batata-festa', pintura: 'tinta-festa', sumo: 'sumo-vidas', bandeira: 'pega-bandeira-festa', futebol: 'futebol-times' };
+export const versaoDeFesta = id => OUTRO_NOME[id] ?? id + '-festa';
 // Minijogos que podem sair na rotacao deste modo com n jogadores.
 // "Todos contra todos" com 2 pessoas usa tambem os do Classico (sem os cooperativos): os minijogos de festa sao poucos.
 export function elegiveis(modo, n) {
@@ -43,7 +46,9 @@ export function elegiveis(modo, n) {
   // Com 5 no sofa, minijogo feito para ate 4 tambem vale: um descansa por rodada (rodizio)
   const festa = JOGOS.filter(j => j.festa && n >= j.festa.min && (n <= j.festa.max || (n === MAX_JOGADORES && j.festa.max === MAX_JOGADORES - 1)) && j.festa.modos.includes(modo));
   const deDois = (modo === 'vs' && n === 2) || (modo === 'times' && n === 4);       // Duplas: os de 2 entram em revezamento (um de cada dupla por rodada). Cada um por si com 3 ou 4: so os que todos jogam juntos
-  return deDois ? [...festa, ...JOGOS.filter(j => !j.festa && !j.coop)] : festa;
+  if (!deDois) return festa;
+  const daTurma = new Set(festa.map(j => j.id));       // tem versao da turma neste modo: a de dois fica so no Duelo
+  return [...festa, ...JOGOS.filter(j => !j.festa && !j.coop && !daTurma.has(versaoDeFesta(j.id)))];
 }
 
 // ---------- Duplas com minijogo de 2: joga um de cada dupla e o parceiro torce; a cada rodada de 2 a vez passa ----------
@@ -130,6 +135,26 @@ function sorteiaModificador(p) {
   return mod;
 }
 
+// ---------- embalo: quem fica muito atras entra na rodada mais forte, e quanto maior a distancia para o lider, mais forte ----------
+// Nivel 1 (30% do alvo atras): cartas toda rodada, 2 usos, 1 item a mais, corre um pouco mais e a vitoria vale +1.
+// Nivel 2 (metade do alvo atras): 3 usos, 2 itens a mais, corre bem mais, pesa mais no choque e a vitoria ainda rouba 1 ponto de quem lidera.
+const EMBALO = [{ acel: 1, recarga: 1, massa: 1 }, { acel: 1.1, recarga: 0.75, massa: 1.4 }, { acel: 1.22, recarga: 0.5, massa: 2.2 }];
+export function embaloDe(p, i) {
+  if (ehCoop(p)) return 0;
+  const falta = Math.max(...p.jogadores.map(j => j.pontos)) - p.jogadores[i].pontos;
+  return falta >= Math.max(3, Math.ceil(p.alvo * 0.5)) ? 2 : falta >= Math.max(2, Math.ceil(p.alvo * 0.3)) ? 1 : 0;
+}
+// Paga o bonus de quem venceu embalado. O ponto da rodada ja foi dado; ganhou = indices de quem venceu.
+function pagaEmbalo(p, ganhou, antes) {
+  const nivel = Math.max(0, ...ganhou.map(i => p.jogadores[i].embalo ?? 0));
+  if (!nivel) return;
+  for (const i of ganhou) p.jogadores[i].pontos = Math.min(p.alvo, p.jogadores[i].pontos + 1);
+  if (nivel < 2) { p.anuncios.push({ tipo: 'embalo', quem: ganhou[0] }); return; }
+  const topo = Math.max(...antes), de = [...antes.keys()].filter(k => !ganhou.includes(k) && antes[k] === topo && topo > 0);
+  for (const k of de) p.jogadores[k].pontos--;
+  p.anuncios.push({ tipo: 'roubo', quem: ganhou[0], de });
+}
+
 // ---------- cartas de poder: quem perde uma rodada escolhe 1 de 3 cartas, que vale so na rodada seguinte ----------
 // O modificador (p.mod) e da rodada inteira; a carta (j.carta) e de um jogador so. Os dois se somam.
 // anda: so em minijogo de joystick. atras: so para quem esta atras no placar. Sem dash/pulo: precisa do botao.
@@ -140,6 +165,11 @@ export const CARTAS = [
   { id: 'turbo', nome: 'Turbo', dica: 'Pernas ligeiras', anda: true, acel: 1.35 },
   { id: 'dash', nome: 'Empurrão ligeiro', dica: 'Recarrega na metade', anda: true, recarga: 0.5, precisaDash: true },
   { id: 'pulo', nome: 'Mola', dica: 'Pula bem mais alto', anda: true, pulo: 1.45, precisaPulo: true },
+  // acao: fica na mao durante a rodada e o jogador dispara uma vez, quando quiser (usaCarta). alvo: vai no rival mais perto.
+  { id: 'sopro', nome: 'Sopro', dica: 'Joga longe quem estiver perto', anda: true, acao: true },
+  { id: 'ima', nome: 'Ímã', dica: 'Puxa o rival mais perto', anda: true, acao: true, alvo: true },
+  { id: 'gigante', nome: 'Gigante', dica: 'Fica enorme por 5 segundos', anda: true, acao: true },
+  { id: 'troca', nome: 'Troca-troca', dica: 'Troca de lugar com o rival', anda: true, acao: true, alvo: true },
 ];
 const CARTA = Object.fromEntries(CARTAS.map(c => [c.id, c]));
 const N_OFERTA = 3, ESPERA_CARTA = 0.35;     // segundos em que o toque na carta, se chegar atrasado, nao vale como escolha do minijogo
@@ -152,7 +182,9 @@ function sorteiaCartas(p, i) {
   const atras = rivais.some(r => eu.pontos < r.pontos) && rivais.every(r => eu.pontos <= r.pontos) && !eu.escudos && !p.escudoSegurou;
   const servem = CARTAS.filter(c => (!c.anda || deJoystick(j)) && (!c.precisaDash || !j.semDash) && (!c.precisaPulo || !j.semPulo)
     && (!c.atras || (atras && eu.cartaAnterior !== c.id)) && !j.semCarta?.includes(c.id));       // semCarta: cartas que atrapalham ou nao fazem nada neste minijogo
-  return embaralha(servem, p.rng).slice(0, N_OFERTA).map(c => c.id);
+  const lista = embaralha(servem, p.rng), acao = lista.findIndex(c => c.acao);
+  if (acao >= N_OFERTA) lista.splice(Math.floor(p.rng() * N_OFERTA), 0, ...lista.splice(acao, 1));       // sempre ha uma carta para usar com o dedo
+  return lista.slice(0, N_OFERTA).map(c => c.id);
 }
 
 // Moedas que cada jogador ganha na rodada que acabou de terminar (a tela entrega ao celular).
@@ -177,7 +209,7 @@ export const ITENS = [
 ];
 export const ITENS_POR_RODADA = 1, ITENS_POR_PARTIDA = 3, T_SEM_ITEM = 3, T_IMUNE_ITEM = 4;
 const T_TONTO_ITEM = 1.5, T_GELO = 2, T_GELO_PARADO = 1.2, T_LISO = 3, ATRITO_LISO = 0.55, T_TURBO_ITEM = 4, ACEL_TURBO_ITEM = 1.5, T_TINTA = 3;
-const TEMPOS_ITEM = ['tonto', 'gelo', 'liso', 'turboItem', 'tinta', 'imuneItem'];       // segundos que faltam de cada efeito, por jogador (a tela desenha a partir deles)
+const TEMPOS_ITEM = ['tonto', 'gelo', 'liso', 'turboItem', 'tinta', 'imuneItem', 'gigante'];       // segundos que faltam de cada efeito, por jogador (a tela desenha a partir deles)
 const preso = j => j.tonto > 0 || j.gelo > 0;       // atordoado ou congelado: o controle nao vale
 const naRodada = (p, i) => !p.duelo || p.duelo.includes(i);
 function zeraItens(j) { for (const k of TEMPOS_ITEM) j[k] = 0; j.guarda = false; j.itensRodada = 0; j.entGuardada = null; }
@@ -187,7 +219,7 @@ export function itemLiberado(p, i, id) {
   const j = p.jogadores[i], item = ITENS.find(k => k.id === id);
   if (!j || !item || p.fase !== 'jogando' || p.t < T_SEM_ITEM || p.dados?.fimCedo !== undefined) return false;
   if (ehCoop(p) || p.jogo.semItens || !naRodada(p, i) || !j.vivo || preso(j)) return false;
-  if ((j.itensRodada ?? 0) >= ITENS_POR_RODADA || (j.itensPartida ?? 0) >= ITENS_POR_PARTIDA) return false;
+  if ((j.itensRodada ?? 0) >= ITENS_POR_RODADA + (j.embalo ?? 0) || (j.itensPartida ?? 0) >= ITENS_POR_PARTIDA) return false;
   return !item.anda || deJoystick(p.jogo);
 }
 // Rival que leva o item: joga a rodada, esta de pe, nao e parceiro (Duplas) e nao esta imune. Empate vai para o proximo na roda depois de quem jogou.
@@ -217,6 +249,36 @@ export function usaItem(p, i, id) {
   p.itensSerie = (p.itensSerie ?? 0) + 1; j.itemGasto = { n: p.itensSerie, id };
   p.itens.push({ id, de: i, para, t: p.t, bloqueado });
   p.eventos.push(bloqueado ? 'item-bloqueio' : 'item-' + id);
+  return true;
+}
+// Carta de acao na mao: o celular manda it = IT_CARTA pelo mesmo contador dos itens. Vale uma vez por rodada e nao conta no limite de itens.
+export const IT_CARTA = 15;
+const T_SEM_CARTA = 1.5, T_ENTRE_CARTAS = 1.5, ALCANCE_SOPRO = 9, FORCA_SOPRO = 1.7, FORCA_IMA = 1.5, T_GIGANTE = 5, MASSA_GIGANTE = 5, RAIO_GIGANTE = 1.3;
+export function cartaLiberada(p, i) {
+  const j = p.jogadores[i];
+  return !!j && !!CARTA[j.carta]?.acao && !j.cartaUsada && p.fase === 'jogando' && p.t >= Math.max(T_SEM_CARTA, (j.cartaEm ?? -9) + T_ENTRE_CARTAS) && p.dados?.fimCedo === undefined
+    && !ehCoop(p) && naRodada(p, i) && j.vivo && !preso(j) && deJoystick(p.jogo);
+}
+export function usaCarta(p, i) {
+  if (!cartaLiberada(p, i)) return false;
+  const eu = p.jogadores[i], { id, alvo } = CARTA[eu.carta], dist = j => Math.hypot(j.x - eu.x, j.z - eu.z);
+  const rivais = [...p.jogadores.keys()].filter(k => k !== i && naRodada(p, k) && p.jogadores[k].vivo && (p.modo !== 'times' || timeDe(p, k) !== timeDe(p, i)))
+    .sort((a, b) => dist(p.jogadores[a]) - dist(p.jogadores[b]));
+  if (alvo && !rivais.length) return false;
+  let bloqueado = false;
+  const segura = j => { if (!j.guarda) return false; j.guarda = false; return true; };       // o guarda-chuva segura carta tambem
+  const lanca = (j, sentido, forca) => { const d = dist(j) || 1; j.vx += (j.x - eu.x) / d * sentido * forca; j.vz += (j.z - eu.z) / d * sentido * forca; };
+  if (id === 'gigante') eu.gigante = T_GIGANTE;
+  else if (id === 'sopro') { for (const k of rivais) { const j = p.jogadores[k], d = dist(j); if (d < ALCANCE_SOPRO && !segura(j)) lanca(j, 1, DASH * FORCA_SOPRO * (1 - d / ALCANCE_SOPRO)); } }
+  else {
+    const j = p.jogadores[rivais[0]];
+    if (segura(j)) bloqueado = true;
+    else if (id === 'ima') lanca(j, -1, DASH * FORCA_IMA * Math.min(1, dist(j) / 4));
+    else { for (const k of ['x', 'z', 'y', 'vy']) [eu[k], j[k]] = [j[k], eu[k]]; eu.vx = eu.vz = j.vx = j.vz = 0; }
+  }
+  eu.cartaUsos++; eu.cartaEm = p.t; eu.cartaUsada = eu.cartaUsos > (eu.embalo ?? 0);       // 1 uso, mais 1 por nivel de embalo
+  p.itens.push({ id, de: i, para: alvo ? rivais[0] : i, t: p.t, bloqueado });
+  p.eventos.push(bloqueado ? 'item-bloqueio' : 'carta-' + id);
   return true;
 }
 function passaItens(p, dt) {
@@ -694,7 +756,7 @@ function move(p, i, j, dt) {
   const mod = p.mod ?? {}, sinal = mod.inverte ? -1 : 1;
   const ex = ativo ? j.ent.x * sinal : 0, ez = ativo ? j.ent.y * sinal : 0;
   const carta = CARTA[j.carta] ?? {};
-  const acel = ACEL * j.turbo * (mod.acel ?? 1) * (carta.acel ?? 1) * (j.turboItem > 0 ? ACEL_TURBO_ITEM : 1);
+  const acel = ACEL * j.turbo * (mod.acel ?? 1) * (carta.acel ?? 1) * (j.turboItem > 0 ? ACEL_TURBO_ITEM : 1) * EMBALO[j.embalo ?? 0].acel;
   j.vx += ex * acel * dt; j.vz += ez * acel * dt;
 
   // pulo (B)
@@ -717,7 +779,7 @@ function move(p, i, j, dt) {
       }
     }
     const len = Math.hypot(dx, dz) || 1;
-    j.vx += dx / len * DASH; j.vz += dz / len * DASH; j.cd = RECARGA * (carta.recarga ?? 1); j.querDash = 0; j.empurroes++;
+    j.vx += dx / len * DASH; j.vz += dz / len * DASH; j.cd = RECARGA * (carta.recarga ?? 1) * EMBALO[j.embalo ?? 0].recarga; j.querDash = 0; j.empurroes++;
     p.eventos.push('dash');
   }
 
@@ -728,6 +790,7 @@ function move(p, i, j, dt) {
   else if (j.y <= 0 && !temChao(p, j.x, j.z)) { j.vivo = false; p.eventos.push('queda'); }
 }
 
+const corpo = j => j.gigante > 0 ? RAIO * RAIO_GIGANTE : RAIO, massa = j => j.gigante > 0 ? MASSA_GIGANTE : EMBALO[j.embalo ?? 0].massa;       // carta Gigante e embalo
 function fisica(p, dt) {
   for (const [i, j] of p.jogadores.entries()) {
     if (j.vivo) move(p, i, j, dt);
@@ -740,7 +803,7 @@ function fisica(p, dt) {
       const a = js[m], b = js[k];
       const dist = Math.hypot(b.x - a.x, b.z - a.z) || 1;
       const chega = ((a.vx - b.vx) * (b.x - a.x) + (a.vz - b.vz) * (b.z - a.z)) / dist;     // velocidade com que se aproximam, antes do choque
-      if (!(a.vivo && b.vivo && Math.abs(a.y - b.y) < 1.2 && colide(a, b, RAIO, RAIO, 1, 1, p.jogo.empurrao ?? 1.2))) continue;
+      if (!(a.vivo && b.vivo && Math.abs(a.y - b.y) < 1.2 && colide(a, b, corpo(a), corpo(b), massa(a), massa(b), p.jogo.empurrao ?? 1.2))) continue;
       tocou = true;
       if (p.arena.parede) { paredes(p, a); paredes(p, b); }
       if (chega > BATIDA_MIN) bate = true;      // encostados e empurrando nao fazem som nem tremor a cada quadro
@@ -907,7 +970,7 @@ function proximaRodada(p, forcado) {
     for (const [i, j] of p.jogadores.entries())
       Object.assign(j, {
         x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, cd: 0, empurroes: 0, vivo: true, turbo: 1, querDash: 0, querPulo: 0, imune: 0,
-        apertouA: 0, apertouB: 0, escolha: -1, pronto: false, cartaAnterior: anterior[i], carta: null, oferta: null, escolhaDesde: 0,
+        apertouA: 0, apertouB: 0, escolha: -1, pronto: false, cartaAnterior: anterior[i], carta: null, cartaUsada: false, cartaUsos: 0, cartaEm: null, embalo: 0, oferta: null, escolhaDesde: 0,
       });
     p.liberado = false;
     for (const j of p.jogadores) zeraItens(j);
@@ -918,13 +981,14 @@ function proximaRodada(p, forcado) {
     p.mod = null;
     try {
       montaDuelo(p);
+      p.jogadores.forEach((j, i) => { j.embalo = embaloDe(p, i); });
       p.jogo.inicia(vista(p)); devolveCelular(p); p.mod = sorteiaModificador(p);
       if (p.duelo) p.jogadores.forEach((j, i) => { if (!p.duelo.includes(i)) j.pronto = true; });       // quem esta de fora nao segura a rodada esperando o "Entendi" dele
       if (p.duelo) p.duelos++;       // so conta a vez de quem de fato jogou (minijogo que quebra no inicia nao pula ninguem)
       p.historico.push(p.jogo.id); p.historico.splice(0, p.historico.length - HISTORICO_MAX); p.noitesVistas.push(p.jogo.id);
       if (!ehCoop(p))             // em rodada cooperativa ninguem vence o outro: a carta fica guardada para a proxima
         for (const [i, j] of p.jogadores.entries())       // no revezamento, quem esta de fora guarda o direito para quando voltar a jogar
-          if (j.direito && (!p.duelo || p.duelo.includes(i))) { j.oferta = sorteiaCartas(p, i); j.direito = false; }
+          if ((j.direito || j.embalo) && (!p.duelo || p.duelo.includes(i))) { j.oferta = sorteiaCartas(p, i); j.direito = false; }
       return;
     } catch (e) { descarta(p, p.jogo, e); }
   }
@@ -950,7 +1014,7 @@ function termina(p, vencedor) {
     const j = js[vencedor], o = 1 - vencedor;
     const escudo = js[o].carta === 'escudo';
     if (escudo) anuncios.push({ tipo: 'escudo', quem: o });
-    else j.pontos = Math.min(p.alvo, j.pontos + vale + (j.carta === 'dobro' ? 1 : 0));
+    else { j.pontos = Math.min(p.alvo, j.pontos + vale + (j.carta === 'dobro' ? 1 : 0)); pagaEmbalo(p, [vencedor], antes); }
     p.escudoSegurou = escudo;
     js[o].direito = true;
     if (!escudo) p.seq[vencedor]++;     // ponto segurado nao soma na sequencia
@@ -986,7 +1050,11 @@ function terminaFesta(p) {
     const escudo = perdeu.find(i => js[i].carta === 'escudo');
     const dobro = js.some((j, i) => venceu(p, i) && j.carta === 'dobro') ? 1 : 0;
     if (escudo !== undefined) p.anuncios.push({ tipo: 'escudo', quem: escudo });
-    else js.forEach((j, i) => { if (venceu(p, i)) j.pontos = Math.min(p.alvo, j.pontos + vale + dobro); });
+    else {
+      const antes = js.map(j => j.pontos);
+      js.forEach((j, i) => { if (venceu(p, i)) j.pontos = Math.min(p.alvo, j.pontos + vale + dobro); });
+      pagaEmbalo(p, [...js.keys()].filter(i => venceu(p, i)), antes);
+    }
     p.escudoSegurou = escudo !== undefined;
     for (const i of perdeu) js[i].direito = true;
   } else js.forEach((j, i) => { if (venceu(p, i)) j.pontos = Math.min(p.alvo, j.pontos + vale); });
@@ -1099,7 +1167,7 @@ export function entrada(p, i, m, semToque = false) {
   if (m.nop !== undefined) j.nop = m.nop;
   const niOk = Number.isInteger(m.ni) && m.ni >= 0, usou = niOk && j.ni !== undefined && m.ni > j.ni && !semToque;       // item: mesmo esquema de contador
   if (niOk) j.ni = m.ni;
-  if (usou && !usaItem(p, i, Number.isInteger(m.it) ? ITENS[m.it]?.id : undefined)) j.itensNegados = (j.itensNegados ?? 0) + 1;       // a tela avisa o celular que nao valeu
+  if (usou && !(m.it === IT_CARTA ? usaCarta(p, i) : usaItem(p, i, Number.isInteger(m.it) ? ITENS[m.it]?.id : undefined))) j.itensNegados = (j.itensNegados ?? 0) + 1;       // a tela avisa o celular que nao valeu
   if (p.fase === 'jogando' && preso(j)) { /* atordoado ou congelado: botoes e escolhas nao valem */ }
   else if (p.fase === 'jogando') {
     if (a) { j.querDash = ESPERA_BOTAO; j.apertouA += a; }

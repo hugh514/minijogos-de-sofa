@@ -115,10 +115,9 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   await liberado();
   await fones[0].waitForFunction(() => !document.querySelector('#barraItens [data-item=bomba]').classList.contains('off'), null, { timeout: 4000 });
   assert.deepEqual(await barra(fones[0]), [['bomba', 2, true], ['gelo', 1, true], ['turbo', 1, true], ['guarda', 1, true], ['tinta', 1, true]]);
-  // a barrinha nao cobre o joystick nem os botoes: fica no topo, acima da area do controle
-  const caixas = await fones[0].evaluate(() => { const r = id => { const b = document.getElementById(id).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }; return { barra: r('barraItens'), topo: r('topo'), padrao: r('padrao'), base: r('base'), btA: r('btA'), reagir: r('reagir') }; });
-  assert.ok(caixas.barra[3] <= caixas.topo[3] + 1 && caixas.barra[3] <= caixas.padrao[1] + 1, 'a barrinha fica dentro do topo: ' + JSON.stringify(caixas));
-  assert.ok(caixas.barra[2] <= caixas.reagir[0], 'e nao encosta nos botoes do topo');
+  // a barrinha nao cobre o joystick nem os botoes: fica no meio, ao alcance dos polegares
+  const caixas = await fones[0].evaluate(() => { const r = id => { const b = document.getElementById(id).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }; return { barra: r('barraItens'), topo: r('topo'), btB: r('btB'), padrao: r('padrao'), base: r('base'), btA: r('btA'), reagir: r('reagir') }; });
+  assert.ok(caixas.barra[1] >= caixas.topo[3] && caixas.barra[0] >= caixas.base[2] && caixas.barra[2] <= caixas.btB[0], 'os itens ficam na mao, entre o joystick e os botoes: ' + JSON.stringify(caixas));
   assert.ok(caixas.topo[3] <= 64, 'o topo nao cresceu: ' + caixas.topo[3]);
   await toque(fones[0], 'touchStart', 150, 230); await toque(fones[0], 'touchMove', 190, 230);
   await foto('2b-celular-barrinha-na-rodada', fones[0]);

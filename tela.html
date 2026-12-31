@@ -228,6 +228,9 @@
   #pausaQr{display:flex;align-items:center;gap:1em;margin-top:2.4em;padding:.6em 1.2em .6em .6em;border-radius:1em;background:#210d1de6;border:.12em solid #ffffff33;font-size:1.1em;font-weight:700}
   #pausaQr canvas{width:12vh;height:12vh;image-rendering:pixelated;border-radius:.4em}
   #cantoSom{position:fixed;right:1em;bottom:1em;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:.5em;font-size:clamp(11px,1.05vw,22px)}
+  #atualiza{font:inherit;text-align:left;cursor:pointer;max-width:22em;line-height:1.25;padding:.7em 1.1em .8em;border:0;border-radius:.9em;background:#f6e7c8;color:#4a1426;outline:.13em dashed #8a294266;outline-offset:-.4em;box-shadow:0 .25em 0 #b59a6a,0 .6em 1.4em #0008}
+  #atualiza.curto{max-width:14.5em}
+  #atualiza[hidden]{display:none} #atualiza b,#atualiza small{display:block} #atualiza b{font-weight:800;font-size:1.1em} #atualiza small{font-size:.95em;font-weight:600}
   #semSom{display:block;cursor:pointer;max-width:13em;line-height:1.2;padding:.55em 1.1em .6em 3em;border-radius:.9em;background:#ffd84d;color:#1a1400;font-weight:900;box-shadow:0 .25em 0 #7a5a00,0 .6em 1.4em #0008;
     animation:chama .6s ease-in-out infinite alternate;position:relative}
   @keyframes chama{to{background:#fff3a0;box-shadow:0 .25em 0 #7a5a00,0 0 1.6em .3em #ffd84d}}
@@ -281,6 +284,7 @@
   @keyframes fogo{to{background-position:200% 0}}
   .faixa.equipe{background:linear-gradient(90deg,var(--c0),var(--c1))}
   .cx .coop{display:inline-block;margin:0 0 .6em;padding:.25em 1.1em .3em;border-radius:.6em;background:linear-gradient(180deg,#5fe08a,#22a06b);color:#06210f;font-size:1.4em;font-weight:900;box-shadow:0 .16em 0 #0b5a33}
+  .inv.embalo{background:#d9502f;color:#fff}
   .cx .oferta{margin:-.2em 0 .7em;font-size:1.15em;font-weight:800;color:#ffd84d}
   .jg .chipCarta{font-size:.8em;margin-top:.15em}
   /* itens de rodada (spec 009): aviso curto embaixo e ficha do efeito no cartao de quem levou */
@@ -334,7 +338,7 @@
 </div>
 <div id="pausa"><div class="tit">Tempo!</div><small id="pausaTx"></small><div id="pausaQr"><canvas id="qrPausa"></canvas><span>Celular novo? Aponte aqui</span></div></div>
 <div id="aviso"></div>
-<div id="cantoSom"><div id="semSom">Sem som. Clique aqui para ligar</div>
+<div id="cantoSom"><button id="atualiza" hidden></button><div id="semSom">Sem som. Clique aqui para ligar</div>
   <div id="barra"><div id="musica"></div><div id="engrenagem" title="Ajustes (O)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="3.34 3.34"/><circle cx="12" cy="12" r="6.6" fill="currentColor"/><circle cx="12" cy="12" r="2.8" fill="#0c1022"/></svg></div></div></div>
 <div id="ajustes"><div class="cx">
   <h3 class="tit">Ajustes</h3>
@@ -378,7 +382,7 @@
 import * as THREE from '/three/three.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as clonaModelo } from 'three/addons/utils/SkeletonUtils.js';
-import { vista, timeNaRodada, criaPartida, configura, passo, entrada, reinicia, registra, pulaPara, descarta as tiraDaRotacao, tempoIntro, aguardando, moedasDaRodada, venceu, timeDe, ehCoop, elegiveis, jogavel, comMinimo, NOITES_COOP, CARTAS, JOGOS, RAIO, ITENS, itemLiberado } from '/logica.mjs';
+import { cartaLiberada, vista, timeNaRodada, criaPartida, configura, passo, entrada, reinicia, registra, pulaPara, descarta as tiraDaRotacao, tempoIntro, aguardando, moedasDaRodada, venceu, timeDe, ehCoop, elegiveis, jogavel, comMinimo, NOITES_COOP, CARTAS, JOGOS, RAIO, ITENS, itemLiberado } from '/logica.mjs';
 import { COR, ASSENTOS, chaoDaSala, geoAlmofada, geoVivo, luzAmbiente, objetosDoTapete, sala as montaSala, sofa as montaSofa, sombraContato, texturaTecido } from '/sala.mjs';
 
 const $ = id => document.getElementById(id);
@@ -462,7 +466,7 @@ function rotulo(s, max = 20) { const t = textoSeguro(s, max); return t.length > 
 // Com troca = [a, b], a vira b e b vira a; o resto fica. Vale nos dois sentidos (lugar do celular -> indice e indice -> lugar).
 function lugarDe(troca, s) { return !troca ? s : s === troca[0] ? troca[1] : s === troca[1] ? troca[0] : s; }
 // Aviso curto da TV quando alguem usa um item de rodada (u vem de p.itens; de e para sao os nomes).
-const FRASE_ITEM = { bomba: ['jogou uma bomba em', 'a bomba'], gelo: ['congelou', 'o gelo'], tinta: ['jogou tinta no celular de', 'a tinta'], turbo: ['ligou o turbo'], guarda: ['abriu o guarda-chuva'] };
+const FRASE_ITEM = { sopro: ['soprou todo mundo para longe'], ima: ['puxou', 'o ímã'], gigante: ['ficou gigante'], troca: ['trocou de lugar com', 'a troca'], bomba: ['jogou uma bomba em', 'a bomba'], gelo: ['congelou', 'o gelo'], tinta: ['jogou tinta no celular de', 'a tinta'], turbo: ['ligou o turbo'], guarda: ['abriu o guarda-chuva'] };
 function fraseItem(u, de, para) {
   const f = u && typeof u === 'object' && Object.hasOwn(FRASE_ITEM, u.id) ? FRASE_ITEM[u.id] : null;
   if (!f) return '';
@@ -953,7 +957,7 @@ function montaBoneco(g, i) {
   const contato = sombraContato(RAIO * 1.55, 0.5);
   g.add(corpo, anel, placa, aura, auraAro, anelTime, contato);
   // anel aceso = empurrao pronto. corpo fica em userData porque alguns minijogos viram o boneco por ali.
-  Object.assign(g.userData, { corpo, contato, casca, anel, anelTime, placa, aura, auraAro, gira: ch.userData.gira, flutua: ch.userData.flutua, olhos, palpebras, pes, maos, bracos, boca, alvoY: 0,
+  Object.assign(g.userData, { corpo, contato, casca, anel, anelTime, placa, aura, auraAro, chapeu: ch, gira: ch.userData.gira, flutua: ch.userData.flutua, olhos, palpebras, pes, maos, bracos, boca, alvoY: 0,
     anim: { fase: 0, pisca: 1 + Math.random() * 3, s: 1, sv: 0, y: 0, cd: 0, rastro: 0 } });
 }
 function fazBoneco(i) { montaBoneco(bonecos[i], i); montaBoneco(atores[i], i); atores[i].userData.anel.visible = false; }
@@ -1077,7 +1081,7 @@ function acompanha(dt, t, noPalco, podio) {
       s.acum = Math.min(3, s.acum + dt * tr[5] * Math.min(1, vel / 4));
       for (; s.acum >= 1; s.acum--) soltaRastro(tr, px - s.dx * 0.75 * esc, chao + 0.2 * esc, pz - s.dz * 0.75 * esc, esc);
     }
-    if (!g.visible) continue;
+    if (!g.visible) { u.novo = true; continue; }       // ao reaparecer nasce no lugar, em vez de vir deslizando de onde estava
     // palco: ao lado do dono, no degrau do podio ou no assento do sofa (ali sempre a direita: cada pet tem o vao dele, um pouco a frente das maos). Arena: atras e um pouco de lado de para onde ele anda.
     const ax = noPalco ? px + (podio ? 1.12 : 1.26) * esc : px - (s.dx * 0.95 - s.dz * 0.85) * esc;
     const az = noPalco ? pz + (podio ? 0.95 : 1) * esc : pz - (s.dz * 0.95 + s.dx * 0.85) * esc;
@@ -1110,6 +1114,10 @@ const VISUAL_CARTA = {
   turbo: ['#ff8a3c', '<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>'],
   dash: ['#c084fc', '<path d="M4 7h9l-3-3M4 12h13l-3-3M4 17h9l-3-3"/>'],
   pulo: ['#5fe08a', '<path d="M12 20V5M6 11l6-6 6 6"/>'],
+  sopro: ['#8fe3d6', '<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3"/>'],
+  ima: ['#ff6b5e', '<path d="M5 4v8a7 7 0 0 0 14 0V4h-4.500v8a2.500 2.500 0 0 1-5 0V4z"/>'],
+  gigante: ['#b6d94c', '<circle cx="12" cy="12" r="4"/><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'],
+  troca: ['#ff9fc6', '<path d="M4 8h14l-4-4M20 16H6l4 4"/>'],
 };
 const cartaDe = id => CARTAS.find(k => k.id === id);
 function chipCarta(id) {
@@ -1152,8 +1160,8 @@ function anima(b, e, dt, t) {
   c.rotation.z = balanco;
   u.maos.forEach((m, k) => {
     const ld = k ? 1 : -1, sw = Math.sin(a.fase + (k ? 0 : Math.PI));
-    if (aceno && k) { const g = 0.55 + Math.sin(t * 7) * 0.3; m.position.set(ld * (0.7 + Math.cos(g) * 0.45), -0.02 + Math.sin(g) * 0.45, 0.2); }       // aceno: o braco gira no ombro
-    else if (feliz) m.position.set(ld * 1.02, 0.46 + Math.sin(t * 15 + k * 2) * 0.08, 0.15);
+    if (aceno && k) { const g = 0.55 + Math.sin(t * 7) * 0.3; m.position.set(ld * (0.7 + Math.cos(g) * 0.45), -0.02 + Math.sin(g) * 0.45, 0.46); }       // aceno: o braco gira no ombro
+    else if (feliz) m.position.set(ld * 1.02, 0.46 + Math.sin(t * 15 + k * 2) * 0.08, 0.46);       // um pouco a frente: nao entra no fone nem na aba do chapeu
     else if (triste || sono) m.position.set(ld * 0.8, -0.36, 0.28);
     else m.position.set(ld * 0.86, -0.12 + (chao ? 0 : 0.4), 0.1 + sw * 0.32 * passo);
     const br = u.bracos[k];       // o braco liga o ombro a mao
@@ -1393,6 +1401,10 @@ const SONS = {
   'item-tinta': () => { chiado(0.28, 0.14, audio?.currentTime + 0.3, 'lowpass', 900, busFx, 200); voz(210, 0.2, 'sine', 0.11, audio?.currentTime + 0.3, busFx, 80); },
   'item-turbo': () => { voz(220, 0.4, 'sawtooth', 0.06, 0, busFx, 1300); chiado(0.35, 0.05, 0, 'bandpass', 800, busFx, 4000); },
   'item-guarda': () => { voz(420, 0.1, 'triangle', 0.11, 0, busFx, 900); voz(900, 0.14, 'sine', 0.07, audio?.currentTime + 0.08); },
+  'carta-sopro': () => { chiado(0.7, 0.3, 0, 'bandpass', 500, busFx, 2600); voz(180, 0.4, 'sine', 0.12, 0, busFx, 70); },
+  'carta-ima': () => { voz(90, 0.5, 'sawtooth', 0.07, 0, busFx, 420); voz(640, 0.12, 'square', 0.05, audio?.currentTime + 0.42); },
+  'carta-gigante': () => { voz(70, 0.6, 'square', 0.08, 0, busFx, 240); voz(140, 0.6, 'triangle', 0.14, 0, busFx, 480); },
+  'carta-troca': () => { voz(420, 0.18, 'sine', 0.12, 0, busFx, 980); voz(980, 0.18, 'sine', 0.12, audio?.currentTime + 0.16, busFx, 420); },
   'item-bloqueio': () => { voz(300, 0.28, 'triangle', 0.13, audio?.currentTime + 0.3, busFx, 760); voz(760, 0.2, 'sine', 0.08, audio?.currentTime + 0.42); },
 };
 function somTorcida(i) {       // corneta curta: cada lado com o seu tom
@@ -1647,8 +1659,28 @@ function pulaOuRecomeca() {       // no podio a partida ja acabou: pular vira re
 }
 
 
+// Versao nova no ar (o servidor avisa): no menu a tela se atualiza sozinha em T_ATUALIZA; no meio da partida so mostra o aviso, e a troca espera o menu ou um clique.
+const T_ATUALIZA = 4000;
+let versaoAberta = null, versaoNova = null, atualizaEm = 0;
+function recarrega() { try { sessionStorage.setItem('atualizou', versaoNova.nota); } catch {} location.reload(); }
+function recebeVersao(m) {
+  versaoAberta ??= m.versao;
+  versaoNova = m.versao === versaoAberta ? null : { nota: String(m.nota ?? '').slice(0, 140) };
+  atualizaEm = 0; if (versaoNova) $('atualiza').hidden = false;
+}
+setInterval(() => {
+  if (!versaoNova) return;
+  if (iniciou) atualizaEm = 0; else atualizaEm ||= performance.now() + T_ATUALIZA;
+  poe('atualiza', iniciou ? '<b>Nova versão pronta</b><small>Entra no fim da partida. Ou clique aqui</small>' : `<b>Nova versão do jogo</b>${versaoNova.nota ? `<small>${limpa(versaoNova.nota)}</small>` : ''}<small>Atualizando...</small>`);
+  $('atualiza').classList.toggle('curto', iniciou);
+  if (atualizaEm && performance.now() >= atualizaEm) recarrega();
+}, 500);
+$('atualiza').onclick = () => { if (versaoNova) recarrega(); };
+try { const nota = sessionStorage.getItem('atualizou'); sessionStorage.removeItem('atualizou'); if (nota !== null) { poe('atualiza', `<b>Jogo atualizado</b>${nota ? `<small>${limpa(nota)}</small>` : ''}`); $('atualiza').hidden = false; setTimeout(() => { $('atualiza').hidden = !versaoNova; }, 12000); } } catch {}
+
 new EventSource('/eventos').onmessage = e => {
   const m = JSON.parse(e.data);
+  if (m.versao) return recebeVersao(m);
   if (m.perfil) return aplicaPerfil(m.perfil);
   if (m.escolha) return recebeEscolha(m.escolha);
   if (m.pausa) return pausa(Number.isInteger(m.j) && m.j >= 1 && m.j <= SLOTS ? lugar(m.j - 1) : -1, m.continua === true);
@@ -2543,7 +2575,8 @@ function vibracoes(eventos) {
 }
 
 // ---------- itens de rodada (spec 009): o que a TV mostra de cada item usado. Vale para todo minijogo: le p.itens e os tempos de cada jogador ----------
-const COR_ITEM = { bomba: 0xff8a2a, gelo: 0x9fdcff, turbo: 0xffd84d, guarda: 0xc79bff, tinta: 0x5b2bd6 };
+const COR_CARTA_ACAO = { sopro: 0x8fe3d6, ima: 0xff6b5e, gigante: 0xb6d94c, troca: 0xff9fc6 };
+const COR_ITEM = { ...COR_CARTA_ACAO, bomba: 0xff8a2a, gelo: 0x9fdcff, turbo: 0xffd84d, guarda: 0xc79bff, tinta: 0x5b2bd6 };
 const fxItens = LUGARES.map(() => {       // por lugar: estrelas de tonto, bloco de gelo, guarda-chuva e mancha de tinta, soltos na cena (seguem o boneco)
   const g = new THREE.Group(), estrelas = new THREE.Group();
   for (let k = 0; k < 3; k++) { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX_RASTRO.estrela, color: 0xffe14a, transparent: true, depthWrite: false })); e.scale.setScalar(1.15); estrelas.add(e); }
@@ -2567,6 +2600,19 @@ function chipsItem(i) {       // ficha no cartao do jogador: o efeito aparece me
   const j = p.jogadores[i];
   return p.fase !== 'jogando' ? '' : EFEITOS_ITEM.filter(([campo]) => j[campo] > 0 || j[campo] === true).map(([, txt, id]) => `<span class="inv efeito" style="--ci:${hex(COR_ITEM[id])}">${txt}</span>`).join('');
 }
+// Cartas de acao: onda de ar, linha do ima, estouro nos dois lugares da troca. Um aneis por jogador, reaproveitado.
+const ondas = LUGARES.map(() => { const m = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 48), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.visible = false; cena.add(m); return { m, t: 1, ate: 1 }; });
+function onda(i, pos, cor, ate) { const o = ondas[i]; o.t = 0; o.ate = ate; o.m.material.color.set(cor); o.m.position.set(pos.x, pos.y - RAIO + 0.12, pos.z); }
+function cartaNaTela(u, vale) {
+  const de = bonecos[u.de].position, para = bonecos[u.para].position, cor = COR_CARTA_ACAO[u.id];
+  if (u.para !== u.de) vibra(u.para, [70, 40, 110], true);
+  if (!vale || !bonecos[u.de].visible) return;
+  if (u.bloqueado) { fxItens[u.para].bloqueio = false; particulas(para.x, para.y + 1.5, para.z, COR_ITEM.guarda, 26, 7); return; }
+  if (u.id === 'sopro') { onda(u.de, de, cor, 9); fumaca(de.x, de.y - 0.3, de.z, 0xffffff, 14, 9, 1.6); tremor = Math.max(tremor, 0.35); }
+  else if (u.id === 'gigante') { onda(u.de, de, cor, 3.5); particulas(de.x, de.y + 0.4, de.z, cor, 30, 7); }
+  else if (u.id === 'ima') for (let k = 0; k < 16; k++) solta(para.x + (de.x - para.x) * k / 16, 0.7, para.z + (de.z - para.z) * k / 16, cor, false, 1.5);
+  else for (const q of [de, para]) { particulas(q.x, q.y + 0.4, q.z, cor, 26, 7); fumaca(q.x, q.y, q.z, 0xffffff, 8, 3, 1.4); }
+}
 let logItens = null, vistosItens = 0, avisoItem = { html: '', ate: 0 };
 window.__avisoItem = () => avisoItem.html;       // para o teste automatico
 function itensNaTela(dt, t, noPalco) {
@@ -2580,6 +2626,7 @@ function itensNaTela(dt, t, noPalco) {
     vistosItens++;
     const de = bonecos[u.de].position;
     avisoItem = { html: `<div class="avItem" style="--ci:${hex(COR_ITEM[u.id] ?? 0xffffff)}">${limpa(fraseItem(u, nome(u.de), nome(u.para)))}</div>`, ate: performance.now() + 2600 };
+    if (COR_CARTA_ACAO[u.id]) { cartaNaTela(u, vale); continue; }
     if (u.para === u.de) { if (vale && bonecos[u.de].visible) particulas(de.x, de.y + 0.6, de.z, COR_ITEM[u.id], 24, 6); continue; }
     const q = projeteis.find(x => !x.uso) ?? projeteis[0];
     q.uso = u; q.t = 0; q.de.copy(de);
@@ -2601,6 +2648,7 @@ function itensNaTela(dt, t, noPalco) {
     else if (u.id === 'bomba') { particulas(para.x, para.y + 0.3, para.z, 0xff8a2a, 46, 10); particulas(para.x, para.y + 0.3, para.z, 0xffe14a, 24, 6); fumaca(para.x, para.y, para.z, 0x3a3a44, 8, 3, 1.5); tremor = Math.max(tremor, 0.6); }
     else particulas(para.x, para.y + 0.3, para.z, COR_ITEM[u.id], 36, 7);
   }
+  for (const o of ondas) { o.t = Math.min(1, o.t + dt * 2.2); o.m.visible = vale && o.t < 1; const q = 1 - (1 - o.t) ** 3; o.m.scale.setScalar(0.6 + q * o.ate); o.m.material.opacity = (1 - o.t) * 0.9; }
   fxItens.forEach((f, i) => {
     const j = p.jogadores[i], b = bonecos[i];
     f.g.visible = !!j && vale && b.visible && j.vivo;
@@ -2681,7 +2729,10 @@ function desenha(dt, t) {
     const tm = p.modo === 'times' ? timeNaRodada(p, i) : -1;
     u.anelTime.visible = tm >= 0 && j.vivo;       // anel no chao com a cor do time
     if (u.anelTime.visible) u.anelTime.material.color.setHex(TIMES[tm]);
-    const vis = VISUAL_CARTA[j.carta], pulsa = 0.5 + Math.sin(t * 5) * 0.2;      // carta de poder: brilho e aro na cor da carta
+    if (j.embalo > 1 && j.vivo && !noPalco && p.fase === 'jogando' && Math.random() < dt * 26) solta(j.x + (Math.random() - 0.5) * 1.2, 0.25 + j.y, j.z + (Math.random() - 0.5) * 1.2, Math.random() < 0.5 ? 0xff7a2a : 0xffc531, false, 2.4);       // embalo total: solta faisca
+    const maior = j.gigante > 0 ? 1.45 : 1;       // carta Gigante: cresce com mola e volta
+    if (!noPalco && Math.abs(b.scale.x - maior) > 0.01 && (maior > 1 || u.eraGigante)) { b.scale.setScalar(b.scale.x + (maior - b.scale.x) * Math.min(1, dt * 9)); u.eraGigante = true; } else if (maior === 1 && u.eraGigante) { b.scale.setScalar(1); u.eraGigante = false; }
+    const vis = cartaDe(j.carta)?.acao && j.cartaUsada ? null : VISUAL_CARTA[j.carta], pulsa = 0.5 + Math.sin(t * 5) * 0.2;      // carta de poder: brilho e aro na cor da carta
     u.aura.visible = u.auraAro.visible = !!vis && j.vivo;
     if (vis) {
       u.aura.material.color.set(vis[0]); u.aura.material.opacity = pulsa; u.aura.scale.setScalar(4 + Math.sin(t * 5) * 0.4);
@@ -2783,13 +2834,14 @@ window.__lento = () => lento;
 // O que o celular mostra da carta: oferta (botoes) ou a carta ativa (selo no topo).
 function cartaCelular(i) {
   const j = p.jogadores[i], k = cartaDe(j.carta);
-  return k ? { nome: k.nome, cor: VISUAL_CARTA[k.id]?.[0] } : undefined;
+  return k ? { id: k.id, nome: k.nome, cor: VISUAL_CARTA[k.id]?.[0], acao: k.acao, usada: k.acao && j.cartaUsada, usos: k.acao ? Math.max(0, 1 + (j.embalo ?? 0) - (j.cartaUsos ?? 0)) : undefined, pode: k.acao && cartaLiberada(p, i) } : undefined;
 }
+const fraseOferta = i => ['Escolha sua carta', 'Você está no embalo: 2 usos e vitória vale mais 1', 'Embalo total: 3 usos, e vencer rouba ponto do líder'][p.jogadores[i].embalo ?? 0];
 function ofertaCelular(i) {
   const lista = p.jogadores[i].oferta?.map(cartaDe).filter(Boolean) ?? [];
   if (!lista.length || p.fase !== 'intro') return null;
-  return { modo: 'opcoes', texto: 'Perdeu? Pegue uma carta para esta rodada', opcoes: [...lista.map(k => k.nome), 'Não quero carta'],
-    cartas: lista.map(k => ({ nome: k.nome, dica: k.dica, cor: VISUAL_CARTA[k.id]?.[0] })) };
+  return { modo: 'opcoes', texto: fraseOferta(i), opcoes: [...lista.map(k => k.nome), 'Não quero carta'],
+    cartas: lista.map(k => ({ id: k.id, nome: k.nome, dica: k.dica, acao: k.acao, cor: VISUAL_CARTA[k.id]?.[0] })) };
 }
 
 // Itens de rodada no celular: m = quais valem agora (um bit por item de ITENS; sem m, item nao vale nesta rodada e a barrinha some), n = usos que o
@@ -2874,6 +2926,8 @@ function mandaCelulares(agora) {
     else if (naRevanche()) Object.assign(e, celularDoPodio(i));
     else if (fimRodada) Object.assign(e, { modo: 'espera', texto: fraseDoFim(i), opcoes: undefined });
     e.carta = cartaCelular(i);
+    e.partida = iniciou || undefined;
+    e.embalo = p.fase === 'intro' || p.fase === 'jogando' ? p.jogadores[i].embalo || undefined : undefined;
     e.it = itensCelular(i);
     e.provoca = provocador === i && (fimRodada || p.fase === 'intro') || undefined;
   });
@@ -2928,6 +2982,7 @@ function cartaoJogo(j, quase, completo) {       // apresentacao do minijogo; com
     const jg = p.jogadores[i], ok = jg.pronto, escolhe = !!jg.oferta, fora = deFora(i);
     return `<div class="jg${fora ? ' fora' : ok ? ' ok' : ''}" style="--cor:${css(i)}"><div class="rosto"><b></b><b></b></div>${nomeHtml(i)}<em>${fora ? (saiu(i) ? 'saiu' : timesFixos() ? 'torce' : 'descansa') : escolhe ? 'escolhendo carta' : ok ? 'pronto' : 'lendo'}</em>${chipCarta(jg.carta)}</div>`;
   };
+  const embalados = todos().filter(i => p.jogadores[i].embalo && !deFora(i));
   const quemEscolhe = todos().filter(i => p.jogadores[i].oferta);
   const oferta = quemEscolhe.length ? `<div class="oferta">${quemEscolhe.map(i => nomeHtml(i)).join(' e ')} ${quemEscolhe.length > 1 ? 'estão escolhendo' : 'está escolhendo'} uma carta</div>` : '';
   const vale = p.mod?.pontos > 1 ? 'Vale ' + p.mod.pontos + ' pontos!' : 'Vale 1 ponto.';
@@ -2943,7 +2998,7 @@ function cartaoJogo(j, quase, completo) {       // apresentacao do minijogo; com
     : p.duelo ? folgas
     : p.modo === 'times' ? duplaTxt(0, 2, 1, 3) : '';
   const mini = p.jogadores.length > 2, chama = '<div class="chama">Leu? Toque em <b>Entendi</b><br>no celular</div>';
-  return `<div class="cx${p.jogadores.length > 2 ? ' varios' : ''}">${tempero}${faixaMp}${coop}<div class="rot">Agora é</div><h2 class="tit">${nomeJ}</h2><p>${dica}</p>${oferta}` +
+  return `<div class="cx${p.jogadores.length > 2 ? ' varios' : ''}">${tempero}${faixaMp}${coop}${embalados.length ? `<div class="oferta">${embalados.map(nomeHtml).join(' e ')} ${embalados.length > 1 ? 'entram' : 'entra'} no embalo</div>` : ''}<div class="rot">Agora é</div><h2 class="tit">${nomeJ}</h2><p>${dica}</p>${oferta}` +
     `<div class="como">${ilustra(j)}<div class="ctl">${resumoControle(j)}</div></div><div class="obs">${obs}</div>${times}` +
     (mini ? `${chama}<div class="prontos mini">${todos().map(st).join('')}</div></div>` : `<div class="prontos">${st(0)}${chama}${st(1)}</div></div>`);
 }
@@ -2975,7 +3030,8 @@ function extras(i) {
   const k = p.duelo ? p.duelo.indexOf(i) : i;       // em duelo o minijogo de 2 lista os itens pelos dois da vez
   const inv = naRodada() && k >= 0 ? p.dados.inventario?.[k] : null;
   const itens = Array.isArray(inv) ? inv.slice(0, 5).filter(t => typeof t === 'string').map(t => doJogo(t).slice(0, 18)).filter(Boolean) : [];
-  const html = chipCarta(p.jogadores[i].carta) + chipsItem(i) + itens.map(t => {
+  const emb = naRodada() || p.fase === 'intro' ? p.jogadores[i].embalo : 0;
+  const html = (emb ? `<span class="inv embalo">${emb > 1 ? 'Embalo total' : 'Embalo'}</span>` : '') + chipCarta(p.jogadores[i].carta) + chipsItem(i) + itens.map(t => {
     const m = /^(.*?)(\d+)$/.exec(t);
     const cor = COR_INV[t.split(' ')[0]];      // itens conhecidos ganham um icone na cor do item da arena
     return `<span class="inv">${cor ? `<i class="ptInv" style="background:${cor}"></i>` : ''}${m ? `${limpa(m[1])}<b>${m[2]}</b>` : limpa(t)}</span>`;
@@ -2988,6 +3044,8 @@ function anuncios() {
     const quem = a.quem === 0 || a.quem === 1 ? limpa(nome(a.quem)) : '';
     if (a.tipo === 'seq') return `<div class="anun tit${a.n >= 3 ? ' fogo' : ''}" style="--fundo:${css(a.quem)}">${quem} fez ${a.n} seguidas${a.n >= 3 ? '. Alguém para essa pessoa!' : ''}</div>`;
     if (a.tipo === 'virada') return `<div class="anun tit virada">Virou! ${quem} ${p.jogadores[0].pontos === p.jogadores[1].pontos ? 'buscou o empate' : 'passou na frente'}</div>`;
+    if (a.tipo === 'embalo' && p.jogadores[a.quem]) return `<div class="anun tit virada">${limpa(nome(a.quem))} no embalo: ponto a mais!</div>`;
+    if (a.tipo === 'roubo' && p.jogadores[a.quem]) return `<div class="anun tit fogo" style="--fundo:${css(a.quem)}">${limpa(nome(a.quem))} roubou ponto de ${(a.de ?? []).map(k => limpa(nome(k))).join(' e ')}!</div>`;
     if (a.tipo === 'match' && p.fase !== 'fim') return `<div class="anun tit match">${a.quem === 2 ? 'Os dois a um ponto do título!' : quem + ' está a um ponto do título'}</div>`;
     return '';
   }).join('');

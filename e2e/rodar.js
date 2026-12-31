@@ -8,7 +8,7 @@ const path = require('path');
 
 const PORTA = Number(process.env.PORTA_E2E) || 8170;
 const URL_JOGO = `http://127.0.0.1:${PORTA}`;
-const TESTES = ['teste-boost.js', 'teste-festa.js', 'teste-duplas.js', 'teste-cinco.js', 'teste-controles.js', ['teste-textos.js', 'festa'], ['teste-textos.js', 'duelo1'], ['teste-textos.js', 'duelo2'], 'teste-novos.js', 'teste-robo.js', 'teste-reacoes.js', 'teste-kart.js', 'teste-itens.js', 'teste-cofre.js', 'teste-sofa.js'];
+const TESTES = ['teste-boost.js', 'teste-festa.js', 'teste-duplas.js', 'teste-cinco.js', 'teste-controles.js', ['teste-textos.js', 'festa'], ['teste-textos.js', 'duelo1'], ['teste-textos.js', 'duelo2'], 'teste-novos.js', 'teste-robo.js', 'teste-reacoes.js', 'teste-kart.js', 'teste-itens.js', 'teste-cofre.js', 'teste-sofa.js', 'teste-cartas.js', 'teste-atualiza.js'];
 const TEMPO_POR_TESTE = 10 * 60 * 1000;      // um navegador travado nao segura o runner para sempre
 const raiz = path.join(__dirname, '..');
 

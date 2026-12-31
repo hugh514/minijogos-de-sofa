@@ -27,16 +27,22 @@ const erros = [];
     const olha = () => { window.__atores.forEach((a, i) => { if (a.userData.cai > 0) { window.__caiu++; if (window.__pets[i].visible) window.__petSozinho++; } }); requestAnimationFrame(olha); };
     olha();
   });
-  for (let i = 1; i <= 5; i++) {
+  const fones = [];
+  const conecta = async i => {
     const ctx = await browser.newContext({ viewport: { width: 760, height: 360 }, hasTouch: true, isMobile: true });
     await ctx.addInitScript(([i, p]) => { try { localStorage.setItem('perfil' + i, JSON.stringify(p)); } catch {} },
-      [i, { nome: 'T' + i, cor: i, chapeu: i * 4, pet: [7, 2, 1, 5, 3][i - 1], moedas: 0, cores: [0, i], chapeus: [0, i * 4], pets: [0, [7, 2, 1, 5, 3][i - 1]] }]);
+      [i, { nome: 'T' + i, cor: i, chapeu: [18, 8, 12, 16, 18][i - 1], pet: [7, 2, 1, 5, 3][i - 1], moedas: 0, cores: [0, i], chapeus: [0, [18, 8, 12, 16, 18][i - 1]], pets: [0, [7, 2, 1, 5, 3][i - 1]] }]);
     const cel = await ctx.newPage();
     cel.on('pageerror', e => erros.push(`celular ${i}: ${e}`));
     await cel.goto(URL + '/c');
     await cel.locator('#lugares button').nth(i - 1).tap();
     await tela.waitForFunction(i => window.__atores[i - 1].visible, i, { timeout: 8000 });
+    return cel;
+  };
+  for (let i = 1; i <= 5; i++) {
+    fones.push(await conecta(i));
     assert.deepEqual(await visiveis(), [1, 2, 3, 4, 5].map(k => k <= i));
+    if (i === 2) await fones[0].locator('#menuLista button[data-m=vs]').tap();       // o anfitriao mexeu no menu: a partida nao comeca sozinha no meio da medicao
   }
   console.log('ok boneco aparece so quando o celular entra');
   await tela.bringToFront();
@@ -53,6 +59,8 @@ const erros = [];
     const dentro = (pet, casca) => { let n = 0; pet.traverse(m => { if (!m.isMesh || !m.visible) return; const p = m.geometry.attributes.position, v = m.position.clone();
       for (let k = 0; k < p.count; k++) if (casca.worldToLocal(v.fromBufferAttribute(p, k).applyMatrix4(m.matrixWorld)).length() < 0.74) n++; }); return n; };
     return { dentro: window.__pets.map(g => window.__atores.map(a => dentro(g, a.userData.casca))), pets: window.__pets.map(caixa), petsVisiveis: window.__pets.map(g => g.visible),
+      noChapeu: window.__atores.map(a => { let perto = 9; const mao = new (a.position.constructor)(), v = mao.clone();       // folga entre a mao e a peca de chapeu mais perto
+        a.userData.maos.forEach(m => { m.getWorldPosition(mao); a.userData.chapeu.traverse(o => { if (!o.isMesh) return; const q = o.geometry.attributes.position; for (let k = 0; k < q.count; k++) perto = Math.min(perto, v.fromBufferAttribute(q, k).applyMatrix4(o.matrixWorld).distanceTo(mao)); }); }); return perto - 0.17 * a.scale.x; }),
       maos: window.__atores.map(a => a.userData.maos.map(m => m.position.toArray())), sozinho: window.__petSozinho, caiu: window.__caiu };
   });
   const FOLGA = 0.06;       // tecido encostando de leve pode
@@ -64,10 +72,31 @@ const erros = [];
   assert.deepEqual(r.dentro, Array(5).fill(Array(5).fill(0)), 'vertices de pet (linha) dentro de boneco (coluna)');
   console.log('ok pets nao atravessam ninguem');
   r.maos.flat().forEach(([x, y]) => { assert.ok(Math.abs(x) >= 0.8, 'mao do lado do corpo, nao em cima'); assert.ok(y <= 0.6, 'mao abaixo do chapeu'); });
+  r.noChapeu.forEach((f, i) => assert.ok(f > 0, `mao do lugar ${i + 1} dentro do chapeu (${f.toFixed(2)})`));
   console.log('ok maos ficam ao lado do corpo');
   assert.ok(r.caiu > 0, 'o teste viu a queda'); assert.equal(r.sozinho, 0, 'pet espera o dono cair');
   console.log('ok o pet chega junto com o dono');
   await tela.screenshot({ path: path.join(FOTOS, 'sofa.png') });
+  assert.equal(await tela.evaluate(() => window.__sala().iniciou), false, 'a medicao foi na espera');
+
+  // celular cai no meio da partida, a tela volta ao menu e ele reconecta: o pet aparece ao lado do dono, sem vir deslizando da arena
+  await tela.keyboard.press('Enter');
+  await tela.waitForFunction(() => window.__sala().iniciou);
+  await fones[1].context().close();
+  await tela.waitForTimeout(3500);
+  await tela.keyboard.press('v');
+  await tela.waitForFunction(() => !window.__sala().iniciou && !window.__atores[1].visible, null, { timeout: 12000 });
+  await tela.evaluate(() => {
+    window.__longe = null; let caiu = false;
+    const olha = () => { const a = window.__atores[1], g = window.__pets[1]; if (a.userData.cai > 0) caiu = true; else if (caiu && g.visible) { window.__longe = Math.hypot(g.position.x - a.position.x, g.position.y - a.position.y); return; } requestAnimationFrame(olha); };
+    olha();
+  });
+  await conecta(2);
+  await tela.bringToFront();
+  await tela.waitForFunction(() => window.__longe !== null, null, { timeout: 8000 });
+  const longe = await tela.evaluate(() => window.__longe);
+  assert.ok(longe < 2, 'o pet apareceu a ' + longe.toFixed(2) + ' do dono');
+  console.log('ok quem volta reencontra o pet no lugar');
   assert.deepEqual(erros, []);
   console.log('TUDO OK');
   await browser.close();
