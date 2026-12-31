@@ -118,6 +118,23 @@ function listaJogos() {
   } catch { return []; }
 }
 
+// Versao do jogo que esta no ar: muda quando um destes arquivos muda. Vai para a tela e os celulares ao conectar e de novo quando muda com o jogo aberto,
+// junto com a primeira linha do NOVIDADES.txt (o que mudou). Quem recebe uma versao diferente da que abriu avisa e se atualiza.
+const ARQ_NOVIDADES = process.env.NOVIDADES || path.join(__dirname, 'NOVIDADES.txt');
+const DA_VERSAO = [...['tela.html', 'controle.html', 'logica.mjs', 'sala.mjs'].map(n => path.join(__dirname, n)), ARQ_NOVIDADES];
+function versaoNoAr() {
+  const marca = DA_VERSAO.map(a => { try { const s = fs.statSync(a); return s.mtimeMs + '-' + s.size; } catch { return ''; } }).join();
+  let nota = '';
+  try { nota = fs.readFileSync(ARQ_NOVIDADES, 'utf8').split('\n')[0].trim().slice(0, 140); } catch {}
+  return JSON.stringify({ versao: crypto.createHash('sha1').update(marca).digest('hex').slice(0, 12), nota });
+}
+let noAr = versaoNoAr(), quaseNoAr = noAr;
+setInterval(() => {       // so avisa quando duas leituras seguidas batem: a atualizacao troca varios arquivos e nao pode ser pega pela metade
+  const agora = versaoNoAr();
+  if (agora === quaseNoAr && agora !== noAr) { noAr = agora; for (const c of [...telas, ...celulares.flatMap(s => [...s])]) manda(c, noAr); }
+  quaseNoAr = agora;
+}, 2000);
+
 function arquivo(res, caminho, tipo) {
   let conteudo;
   try { conteudo = fs.readFileSync(caminho); }
@@ -201,6 +218,7 @@ const servidor = http.createServer((req, res) => {
   if (url === '/eventos') {
     if (telas.length >= MAX_CONEXOES) { res.writeHead(503); return res.end(); }   // recusa a sobra em vez de derrubar a tela que ja esta
     sse(res);
+    res.write(`data: ${noAr}\n\n`);
     for (const perfil of perfis) if (perfil) res.write(`data: ${perfil}\n\n`);
     if (escolha) res.write(`data: ${escolha}\n\n`);
     telas.push(res);
@@ -216,10 +234,8 @@ const servidor = http.createServer((req, res) => {
       const velha = celulares[i].values().next().value;
       celulares[i].delete(velha); velha.destroy();
     }
-    let v = 0;
-    try { v = Math.round(fs.statSync(path.join(__dirname, 'controle.html')).mtimeMs); } catch {}
     sse(res);
-    if (v) res.write(`data: ${JSON.stringify({ versao: v })}\n\n`);      // pagina desatualizada se recarrega sozinha
+    res.write(`data: ${noAr}\n\n`);
     res.write(`data: ${estado[i]}\n\n`);
     celulares[i].add(res);
     req.on('close', () => celulares[i].delete(res));

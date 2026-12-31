@@ -29,7 +29,7 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'git archive falhou' }
   Expand-Archive (Join-Path $tmp 'fonte.zip') -DestinationPath $fonte
 
-  foreach ($a in 'server.js', 'tela.html', 'controle.html', 'logica.mjs', 'sala.mjs', 'JOGAR.bat', 'LICENSE', 'package.json') {
+  foreach ($a in 'server.js', 'tela.html', 'controle.html', 'logica.mjs', 'sala.mjs', 'NOVIDADES.txt', 'JOGAR.bat', 'LICENSE', 'package.json') {
     Copy-Item (Join-Path $fonte $a) $pacote
   }
   foreach ($pasta in 'jogos', 'fontes', 'modelos') { Copy-Item (Join-Path $fonte $pasta) $pacote -Recurse }

@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -17,9 +18,9 @@ function pede(metodo, caminho, corpo) {
   });
 }
 // Abre um SSE e junta as mensagens que chegarem.
-function escuta(caminho) {
+function escuta(caminho, port = PORT) {
   const msgs = [];
-  const req = http.get({ ...base, path: caminho }, res => {
+  const req = http.get({ ...base, port, path: caminho }, res => {
     res.setEncoding('utf8');
     res.on('data', d => { for (const l of d.split('\n')) if (l.startsWith('data: ')) msgs.push(JSON.parse(l.slice(6))); });
   });
@@ -254,4 +255,21 @@ test('servidor: /in repassa o item usado (it de 0 a 15 e contador ni inteiro) e 
   assert.deepEqual(de(2).map(m => [m.it, m.ni]), [[3, 7]]);
   assert.deepEqual(de(3).map(m => [m.it, m.ni]), [[undefined, 1], [undefined, 2], [undefined, 3], [undefined, 4], [undefined, 5], [undefined, 6], [2, undefined], [2, undefined], [2, undefined], [2, undefined]]);
   tela.fecha();
+});
+
+test('servidor: tela e celulares recebem a versao do jogo ao entrar, e o aviso quando ela muda com o jogo aberto', async () => {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'almofadada-versao-')), arq = path.join(pasta, 'NOVIDADES.txt');
+  fs.writeFileSync(arq, 'Primeira\nsegunda linha nao vai\n');
+  const outro = spawn(process.execPath, ['server.js'], { env: { ...process.env, PORT: String(PORT + 1), DADOS: pasta, NOVIDADES: arq }, stdio: 'ignore' });
+  try {
+    for (let k = 0; k < 40; k++) { try { await fetch(`http://127.0.0.1:${PORT + 1}/ip`); break; } catch { await espera(100); } }
+    const tela = escuta('/eventos', PORT + 1), cel = escuta('/eventos-c?j=2', PORT + 1); await espera(200);
+    const v = s => s.msgs.filter(m => m.versao);
+    assert.equal(v(tela).length, 1); assert.deepEqual(v(tela), v(cel)); assert.equal(v(tela)[0].nota, 'Primeira');
+    fs.writeFileSync(arq, 'x'.repeat(500));
+    for (let k = 0; k < 80 && v(tela).length < 2; k++) await espera(100);
+    assert.equal(v(tela).length, 2); assert.deepEqual(v(tela), v(cel));
+    assert.notEqual(v(tela)[1].versao, v(tela)[0].versao); assert.equal(v(tela)[1].nota.length, 140);
+    tela.fecha(); cel.fecha();
+  } finally { outro.kill(); }
 });
