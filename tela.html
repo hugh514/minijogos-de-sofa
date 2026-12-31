@@ -2466,7 +2466,7 @@ function desenhaTabuleiro(dt, t) {
     }
     if (!anda || !(b > a)) k = anda || efeito ? k : 1;
     const A = posCasa(a, CASAS), B = posCasa(b, CASAS), ox = va[0] + (vb[0] - va[0]) * k, oz = va[1] + (vb[1] - va[1]) * k, noAr = a !== b && f > 0 && f < 1 ? Math.sin(f * Math.PI) * alto : 0;
-    const chao = A.y + (B.y - A.y) * f, sentado = b >= CASAS && f >= 1, x = A.x + (B.x - A.x) * f + ox, z = A.z + (B.z - A.z) * f + oz;
+    const chao = A.y + (B.y - A.y) * f, sentado = b >= CASAS && (fim || f >= 1), x = A.x + (B.x - A.x) * f + ox, z = A.z + (B.z - A.z) * f + oz;
     u.baseY = chao + RAIO * ESC_TAB; ator.position.set(x, u.baseY + noAr, z);
     const vira = noAr && Math.abs(B.x - A.x) > 0.1 ? Math.sign(B.x - A.x) * 0.9 : 0; u.corpo.rotation.y = giraPara(u.corpo.rotation.y, vira, dt * 12);
     anima(ator, { vel: 0, y: noAr, vy: noAr ? Math.cos(f * Math.PI) * 6 : 0, vivo: true, humor: sentado || (efeito && l.efeito === 'mola') ? 'feliz' : efeito && (l.efeito === 'furo' || l.puxado) ? 'triste' : 'normal' }, dt, t);
@@ -2500,7 +2500,7 @@ function fraseTab(i) {
   if (l.efeito === 'mola') return 'mola, mais 2';
   if (l.efeito === 'furo') return 'furou, volta 2';
   if (l.puxado) return 'ímã, volta 2';
-  if (l.efeito === 'carta') return 'ganhou uma carta';
+  if (l.efeito === 'embalo') return 'embalo na próxima';
   if (l.efeito === 'ima') return puxou ? 'ímã em quem lidera' : 'ímã sem alvo';
   return l.para === CASAS - 1 ? 'na porta do sofá' : 'casa ' + l.para;
 }
@@ -3085,10 +3085,10 @@ function mandaCelulares(agora) {
     else if (fimRodada) Object.assign(e, { modo: 'espera', texto: fraseDoFim(i), opcoes: undefined });
     e.carta = cartaCelular(i);
     e.partida = iniciou && !atualizaEm || undefined;       // na hora de atualizar os celulares trocam junto
-    if (e.modo === 'espera' && p.fase !== 'jogando' && ultimoJogado?.quem.includes(i)) e.gostou = { id: ultimoJogado.id, nome: ultimoJogado.nome };
+    if (e.modo === 'espera' && p.fase !== 'jogando' && !(p.regra === 'tabuleiro' && p.fase === 'resultado') && ultimoJogado?.quem.includes(i)) e.gostou = { id: ultimoJogado.id, nome: ultimoJogado.nome };
     e.embalo = p.fase === 'intro' || p.fase === 'jogando' ? p.jogadores[i].embalo || undefined : undefined;
     e.it = itensCelular(i);
-    e.provoca = provocador === i && (fimRodada || p.fase === 'intro') || undefined;
+    e.provoca = provocador === i && (fimRodada || p.fase === 'intro' || p.fase === 'tabuleiro') || undefined;
   });
   estado.forEach((e, i) => {
     if (pausado) e.pausa = { quem: quemPausou >= 0 ? nome(quemPausou) : '', manda: i === 0 };      // o celular mostra o menu da pausa (o J1 tem as acoes da partida)

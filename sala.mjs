@@ -321,11 +321,11 @@ export function posCasa(k, total) {
   const fila = Math.floor(k / FILA), col = k % FILA;
   return { x: (fila % 2 ? FILA - 1 - col : col) * 2.5 - 8.75, y: TOPO_CASA, z: 10.6 - fila * 3 };
 }
-// Desenhos das casas especiais, num quadro de 128: mola, furo na costura, carta e ima.
+// Desenhos das casas especiais, num quadro de 128: mola, furo na costura, embalo (raio) e ima.
 const ESTAMPA = {
   mola: [0x4f9a5c, x => { x.beginPath(); for (let k = 0; k <= 4; k++) { const y = 98 - k * 15; x.moveTo(38, y); x.lineTo(90, y - 8); } x.stroke(); x.beginPath(); x.moveTo(44, 30); x.lineTo(64, 12); x.lineTo(84, 30); x.stroke(); }],
   furo: [0x4a2436, x => { x.beginPath(); x.moveTo(26, 42); x.lineTo(48, 62); x.lineTo(40, 78); x.lineTo(70, 74); x.lineTo(66, 96); x.lineTo(102, 84); x.stroke(); for (const [a, b] of [[34, 62], [54, 84], [84, 96]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(a + 12, b - 20); x.stroke(); } }],
-  carta: [0xe0a02e, x => { x.save(); x.translate(64, 64); x.rotate(-0.16); x.beginPath(); x.roundRect(-26, -38, 52, 76, 8); x.stroke(); x.beginPath(); x.moveTo(0, -18); x.lineTo(14, 0); x.lineTo(0, 18); x.lineTo(-14, 0); x.closePath(); x.fill(); x.restore(); }],
+  embalo: [0xe0a02e, x => { x.beginPath(); x.moveTo(74, 14); x.lineTo(34, 72); x.lineTo(60, 72); x.lineTo(50, 114); x.lineTo(94, 52); x.lineTo(67, 52); x.closePath(); x.fill(); }],
   ima: [0xc2412f, x => { x.lineWidth = 20; x.lineCap = 'butt'; x.beginPath(); x.moveTo(38, 28); x.lineTo(38, 66); x.arc(64, 66, 26, Math.PI, 0, true); x.lineTo(90, 28); x.stroke(); x.lineWidth = 6; x.strokeStyle = '#c2412f'; x.beginPath(); x.moveTo(24, 46); x.lineTo(104, 46); x.stroke(); }],
 };
 export function tabuleiro(total, efeitos) {

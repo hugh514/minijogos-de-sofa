@@ -993,9 +993,10 @@ function proximaRodada(p, forcado) {
     p.mod = null;
     try {
       montaDuelo(p);
-      p.jogadores.forEach((j, i) => { j.embalo = embaloDe(p, i); });
+      p.jogadores.forEach((j, i) => { j.embalo = Math.min(2, embaloDe(p, i) + (j.brinde ? 1 : 0)); });       // brinde: caiu na casa do embalo do Tabuleiro
       p.jogo.inicia(vista(p)); devolveCelular(p); p.mod = sorteiaModificador(p);
       if (p.duelo) p.jogadores.forEach((j, i) => { if (!p.duelo.includes(i)) j.pronto = true; });       // quem esta de fora nao segura a rodada esperando o "Entendi" dele
+      p.jogadores.forEach((j, i) => { if (!p.duelo || p.duelo.includes(i)) j.brinde = false; });
       if (p.duelo) p.duelos++;       // so conta a vez de quem de fato jogou (minijogo que quebra no inicia nao pula ninguem)
       p.historico.push(p.jogo.id); p.historico.splice(0, p.historico.length - HISTORICO_MAX); p.noitesVistas.push(p.jogo.id);
       if (!ehCoop(p))             // em rodada cooperativa ninguem vence o outro: a carta fica guardada para a proxima
@@ -1114,7 +1115,7 @@ const alvoDe = p => (p.regra === 'tabuleiro' ? CASAS : p.regra === 'rei' ? ALVO_
 // Depois de cada minijogo todo mundo joga o dado ao mesmo tempo. Quem venceu joga o grande (3 a 6), os outros o pequeno (1 a 3).
 // So o dado grande entra na ultima casa: quem perdeu espera na porta, entao a partida sempre acaba numa vitoria.
 export const CASAS = 24, T_DADO = 5, T_PASSO = 0.3, T_ANTES_DE_ANDAR = 0.7, T_EFEITO = 1.7;
-export const EFEITOS_CASA = { 4: 'mola', 7: 'furo', 9: 'carta', 11: 'ima', 14: 'mola', 17: 'furo', 19: 'carta', 21: 'ima' };
+export const EFEITOS_CASA = { 4: 'mola', 7: 'furo', 9: 'embalo', 11: 'ima', 14: 'mola', 17: 'furo', 19: 'embalo', 21: 'ima' };
 const MOVE_CASA = 2;       // casas que a mola, o furo e o ima mexem
 export const bonusDado = (p, i) => 2 * ((p.mod?.pontos ?? 1) - 1) + (p.jogadores[i].carta === 'dobro' ? 2 : 0) + (p.jogadores[i].embalo ?? 0);
 const saiuDoSofa = (p, i) => !!p.ausentes?.[i];
@@ -1128,11 +1129,11 @@ function jogaDados(p) {       // sorteia tudo de uma vez; a tela conta a histori
   const chegou = lances.some(l => l.meio >= CASAS);
   if (chegou) for (const l of lances) l.efeito = undefined;       // alguem chegou: a partida acabou ali
   for (const l of lances) if (l.efeito === 'mola') l.para += MOVE_CASA; else if (l.efeito === 'furo') l.para -= MOVE_CASA;
-  for (const l of lances) if (l.efeito === 'ima') {       // puxa quem lidera, se estiver na frente de quem caiu aqui
-    const topo = Math.max(...lances.map(o => o.para));
-    if (topo > l.para) for (const o of lances) if (o.para === topo) { o.para -= MOVE_CASA; o.puxado = true; }
+  const topo = Math.max(...lances.filter(l => l.dado).map(l => l.para));
+  if (lances.some(l => l.efeito === 'ima' && l.para < topo)) {       // puxa quem lidera, se estiver na frente de quem caiu aqui; dois imas puxam uma vez so
+    for (const o of lances) if (o.dado && o.para === topo) { o.para -= MOVE_CASA; o.puxado = true; }
   }
-  p.tab = { grande, lances, etapa: 'dado', parou: p.jogadores.map((_, i) => i !== grande && saiuDoSofa(p, i)) };
+  p.tab = { grande, lances, etapa: 'dado', parou: p.jogadores.map((_, i) => saiuDoSofa(p, i)) };
   p.fase = 'tabuleiro'; p.t = 0;
 }
 function passaTabuleiro(p) {
@@ -1150,7 +1151,8 @@ function passaTabuleiro(p) {
 }
 export function fechaTabuleiro(p) {       // todos na casa final e segue o jogo; a tela tambem chama quando o anfitriao pula
   const { lances } = p.tab;
-  lances.forEach((l, i) => { p.jogadores[i].pontos = l.para; if (l.efeito === 'carta') p.jogadores[i].direito = true; });
+  lances.forEach((l, i) => { p.jogadores[i].pontos = l.para; if (l.efeito === 'embalo') p.jogadores[i].brinde = true; });
+  p.tab.etapa = 'efeito'; p.tab.parou.fill(true);
   p.campeoes = lances.flatMap((l, i) => l.para >= CASAS ? [i] : []);
   if (!p.campeoes.length) return proximaRodada(p);
   p.fase = 'fim'; p.t = 0; for (const j of p.jogadores) j.direito = false;
@@ -1170,7 +1172,7 @@ export function criaPartida(rng = Math.random, { n = 2, modo = 'classico', histo
 }
 
 export function reinicia(p) {
-  for (const j of p.jogadores) { j.pontos = 0; j.direito = false; j.carta = null; j.escudos = 0; }
+  for (const j of p.jogadores) { j.pontos = 0; j.direito = false; j.brinde = false; j.carta = null; j.escudos = 0; }
   p.escudoSegurou = false; p.rei = -1; p.tab = null;
   for (const j of p.jogadores) { j.itensPartida = 0; j.itemGasto = null; }       // itens: o limite por partida recomeca
   p.seq = p.jogadores.map(() => 0); p.deficit = p.jogadores.map(() => 0); p.campeao = undefined; p.campeoes = undefined;

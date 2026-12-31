@@ -10,7 +10,7 @@ Entre um minijogo e outro só mudava o placar. Faltava um modo em que a partida 
 - RF-2. Depois do resultado vem a fase `tabuleiro`: todos jogam o dado ao mesmo tempo. Quem venceu joga o grande (3 a 6); os outros, o pequeno (1 a 3). Em empate, ou com o ponto segurado pelo Escudo, todos jogam o pequeno.
 - RF-3. Cada um para o próprio dado com o botão do celular. Sem toque em 5 s ele para sozinho. O valor é sorteado antes, então o momento do toque não dá vantagem.
 - RF-4. Vale dobro, rodada de ouro e embalo somam casas ao dado grande.
-- RF-5. Casas especiais: mola (mais 2), furo (volta 2), carta (escolhe uma carta na próxima rodada) e ímã (puxa 2 para trás quem lidera, se estiver na frente). O efeito não encadeia em outro.
+- RF-5. Casas especiais: mola (mais 2), furo (volta 2), embalo (entra na próxima rodada um nível mais forte, com carta) e ímã (puxa 2 para trás quem lidera, se estiver na frente). O efeito não encadeia em outro, e dois ímãs puxam uma vez só.
 - RF-6. Só o dado grande entra na última casa. Os outros esperam na porta do sofá, então a partida sempre acaba com uma vitória e um só campeão.
 - RF-7. Quem saiu do sofá não anda nem segura o dado dos outros. Quem descansa com 5 joga o dado pequeno.
 - RF-8. Pular na pausa leva todos à casa final, sem perder o que tiraram.
