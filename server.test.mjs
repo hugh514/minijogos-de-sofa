@@ -267,7 +267,7 @@ test('servidor: tela e celulares recebem a versao do jogo ao entrar, e o aviso q
     const v = s => s.msgs.filter(m => m.versao);
     assert.equal(v(tela).length, 1); assert.deepEqual(v(tela), v(cel)); assert.equal(v(tela)[0].nota, 'Primeira');
     fs.writeFileSync(arq, 'x'.repeat(500));
-    for (let k = 0; k < 80 && v(tela).length < 2; k++) await espera(100);
+    for (let k = 0; k < 80 && (v(tela).length < 2 || v(cel).length < 2); k++) await espera(100);
     assert.equal(v(tela).length, 2); assert.deepEqual(v(tela), v(cel));
     assert.notEqual(v(tela)[1].versao, v(tela)[0].versao); assert.equal(v(tela)[1].nota.length, 140);
     tela.fecha(); cel.fecha();
