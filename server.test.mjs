@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
 import { spawn } from 'node:child_process';
 
 const PORT = 8158, base = { host: '127.0.0.1', port: PORT };
@@ -26,7 +28,7 @@ function escuta(caminho) {
 }
 
 test.before(async () => {
-  proc = spawn(process.execPath, ['server.js'], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' });
+  proc = spawn(process.execPath, ['server.js'], { env: { ...process.env, PORT: String(PORT), DADOS: path.join(os.tmpdir(), 'almofadada-teste-server') }, stdio: 'ignore' });
   for (let k = 0; k < 40; k++) { try { await pede('GET', '/ip'); return; } catch { await espera(100); } }
   throw new Error('servidor nao subiu');
 });
@@ -175,12 +177,13 @@ test('servidor: /modelos recusa caminho fora da regex (traversal, maiusculas, li
 });
 
 test('servidor: os modulos do GLTFLoader sao servidos como javascript', async () => {
-  for (const m of ['loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js', 'utils/SkeletonUtils.js']) {
+  for (const m of ['loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js', 'utils/SkeletonUtils.js', 'geometries/RoundedBoxGeometry.js', 'environments/RoomEnvironment.js']) {
     const r = await baixa('/three/addons/' + m);
     assert.equal(r.status, 200, m);
     assert.match(r.tipo, /javascript/);
     assert.ok(r.corpo.length > 1000, m);
   }
+  assert.match((await baixa('/sala.mjs')).tipo, /javascript/);
   assert.equal((await baixa('/three/addons/loaders/../../../../server.js')).status, 404);
 });
 

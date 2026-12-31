@@ -13,8 +13,8 @@ Quem joga olha para a TV, não para o celular. O controle precisa funcionar sem 
 
 ## Requisitos
 
-- RF-1. O celular abre `/c`, o jogador escolhe o lugar (1 a 4) e a escolha fica guardada no `localStorage`. Trocar de lugar exige segurar o botão por 1 s.
-- RF-2. O joystick é flutuante: nasce onde o dedo encosta, fora dos botões, e se o dedo passa da borda o centro vai junto.
+- RF-1. O celular abre `/c`, o jogador escolhe o lugar (1 a 5) e a escolha fica guardada no `localStorage`. Trocar de lugar exige segurar o botão por 1 s.
+- RF-2. O joystick é fixo: o centro da base nunca sai do lugar. O dedo pode descer em qualquer ponto do lado dele; além da borda vale a força máxima naquela direção, e voltar para o outro lado do centro inverte na hora. (Até 12/2026 era flutuante; quem joga reclamou que ele "saía do lugar toda hora".)
 - RF-3. O joystick tem zona morta de 10%. Depois dela a força mistura resposta linear e quadrática, de modo que o movimento pequeno é fino e empurrar até o fim dá 1. A diagonal no máximo também dá 1.
 - RF-4. A metade inteira da área dos botões vale como botão. O botão é o mais próximo do toque. Sem B, a área toda vale A. Sem nenhum botão visível, nada conta.
 - RF-5. Deslizar o dedo de A para B solta A e aperta B, e o contrário. Há histerese: o dedo só troca de botão depois de passar 18% da distância entre os centros além da divisa, então esfregar o dedo na divisa não alterna.

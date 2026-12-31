@@ -4,3 +4,4 @@ e2e/fotos*/
 *.log
 .DS_Store
 Thumbs.db
+dados/

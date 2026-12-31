@@ -13,12 +13,15 @@ const ARQUIVOS = {
   '/': ['tela.html', HTML],
   '/c': ['controle.html', HTML],
   '/logica.mjs': ['logica.mjs', JS],
+  '/sala.mjs': ['sala.mjs', JS],
   '/three/three.module.js': ['node_modules/three/build/three.module.js', JS],
   '/three/three.core.js': ['node_modules/three/build/three.core.js', JS],
   // carregador de modelos glTF (o importmap da tela aponta 'three/addons/' para ca); so o que o GLTFLoader importa
   '/three/addons/loaders/GLTFLoader.js': ['node_modules/three/examples/jsm/loaders/GLTFLoader.js', JS],
   '/three/addons/utils/BufferGeometryUtils.js': ['node_modules/three/examples/jsm/utils/BufferGeometryUtils.js', JS],
   '/three/addons/utils/SkeletonUtils.js': ['node_modules/three/examples/jsm/utils/SkeletonUtils.js', JS],
+  '/three/addons/geometries/RoundedBoxGeometry.js': ['node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js', JS],
+  '/three/addons/environments/RoomEnvironment.js': ['node_modules/three/examples/jsm/environments/RoomEnvironment.js', JS],
 };
 const PASTA_JOGOS = path.join(__dirname, 'jogos');
 const PASTA_MODELOS = path.join(__dirname, 'modelos');
@@ -28,6 +31,44 @@ const NOME_JOGO = /^[a-z0-9-]+\.mjs$/;          // so minijogos prontos; testes 
 const PASTA_FONTES = path.join(__dirname, 'fontes');
 const FONTE = /^\/fontes\/([a-z0-9_-]+)\.woff2$/;    // so fontes/<nome>.woff2; a licenca OFL fica ao lado e nao sai
 const COMANDOS = ['pula', 'reinicia', 'menu', 'continua'];      // o que o Jogador 1 pode pedir pela pausa do celular
+
+// Cofre: copia do perfil de cada pessoa (moedas, compras, trofeus) no PC. O navegador do celular guarda por endereco, e o IP do PC muda.
+// Copia de teste em outra porta usa outra pasta: nunca mexe nos perfis de verdade.
+const PASTA_DADOS = process.env.DADOS || path.join(__dirname, 'dados', PORT === 8080 ? '' : String(PORT)), ARQ_COFRE = path.join(PASTA_DADOS, 'perfis.json');
+const ID_COFRE = /^[a-z0-9]{16}$/, MAX_COFRE = 60;
+const cofre = new Map();                        // id -> perfil, do mais antigo ao mais recente
+let cofreTravado = false;                       // o arquivo existe mas nao deu para ler (antivirus, permissao): nao grava por cima dele
+function natural(v) { return Number.isInteger(v) && v >= 0 && v <= 1e9; }
+function perfilValido(id, p) {
+  return typeof id === 'string' && ID_COFRE.test(id) && !!p && typeof p === 'object' && !Array.isArray(p)
+    && typeof p.nome === 'string' && natural(p.moedas) && (p.v === undefined || natural(p.v));
+}
+function temNome(p) { return !!p.nome.trim(); }
+try {
+  const salvos = JSON.parse(fs.readFileSync(ARQ_COFRE, 'utf8'));
+  if (!Array.isArray(salvos)) throw new SyntaxError('nao e uma lista de perfis');
+  for (const par of salvos) if (Array.isArray(par) && perfilValido(par[0], par[1])) cofre.set(par[0], par[1]);
+  if (cofre.size < salvos.length) { fs.copyFileSync(ARQ_COFRE, `${ARQ_COFRE}.estragado-${Date.now()}`); console.error('Havia perfil estragado no arquivo: ele ficou de fora, e a copia inteira esta em', PASTA_DADOS); }
+} catch (e) {
+  if (e instanceof SyntaxError) { console.error('O arquivo de perfis estava estragado e foi posto de lado:', e.message); try { fs.renameSync(ARQ_COFRE, `${ARQ_COFRE}.estragado-${Date.now()}`); } catch { cofreTravado = true; } }
+  else if (e.code !== 'ENOENT') { cofreTravado = true; console.error('Nao consegui ler os perfis salvos. Nesta partida as moedas ficam so no celular:', e.message); }
+}
+// Quem numera a versao e o PC: so vale mudanca feita em cima da ultima copia dele (perfil.v). Assim aba velha, endereco antigo
+// ou o mesmo perfil em dois celulares nunca apagam moeda ou compra mais nova. Devolve { v } ou { velho: copia do PC }.
+const semVersao = ({ v, ...resto }) => JSON.stringify(resto);
+function guardaCofre(id, perfil) {
+  const tem = cofre.get(id), base = perfil.v ?? 0;
+  if (tem && semVersao(tem) === semVersao(perfil)) return { v: tem.v ?? 0 };
+  if (tem && base < (tem.v ?? 0)) return { velho: tem };       // base maior: o PC perdeu gravacao (disco cheio, arquivo travado) e o celular devolve
+  const novo = { ...perfil, v: base < 1e9 ? base + 1 : 1 };
+  cofre.delete(id); cofre.set(id, novo);
+  if (cofre.size > MAX_COFRE) cofre.delete(([...cofre].find(([k, p]) => k !== id && !temNome(p)) ?? [...cofre][0])[0]);       // cheio: sai o mais antigo sem nome
+  if (cofreTravado) return { v: novo.v };
+  // grava na hora (fechar a janela do jogo nao avisa ninguem) e troca o arquivo de uma vez, para nunca ficar pela metade
+  try { fs.mkdirSync(PASTA_DADOS, { recursive: true }); fs.writeFileSync(ARQ_COFRE + '.tmp', JSON.stringify([...cofre])); fs.renameSync(ARQ_COFRE + '.tmp', ARQ_COFRE); }
+  catch (e) { console.error('Nao consegui salvar os perfis:', e.message); }
+  return { v: novo.v };
+}
 
 let telas = [];
 const SLOTS = 5;                                // de 1 a 5 jogadores (o Classico usa so os dois primeiros)
@@ -202,6 +243,24 @@ const servidor = http.createServer((req, res) => {
     return;
   }
 
+  if (url === '/cofre' && req.method === 'POST') {
+    if (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host) { res.writeHead(403); return res.end(); }   // so a pagina do proprio jogo grava
+    let r = null;
+    leCorpo(req, 32000, m => { if (perfilValido(m?.id, m?.perfil)) r = guardaCofre(m.id, m.perfil); });
+    req.on('end', () => { res.writeHead(r ? 200 : 400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(r)); });
+    return;
+  }
+  if (url === '/cofre') {                       // resumo de quem tem nome ou moedas, do mais recente ao mais antigo: o celular novo pergunta "E voce?"
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+    return res.end(JSON.stringify([...cofre].reverse().filter(([, p]) => temNome(p) || p.moedas >= 30).sort((a, b) => temNome(b[1]) - temNome(a[1]))
+      .map(([id, p]) => ({ id, nome: temNome(p) ? p.nome.slice(0, 10) : '', cor: inteiro(p.cor) ?? 0, moedas: p.moedas }))));
+  }
+  if (url.startsWith('/cofre/')) {
+    const p = cofre.get(url.slice(7));
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+    return res.end(JSON.stringify(p ?? null));
+  }
+
   if (url === '/modo' && req.method === 'POST') {     // o Jogador 1 (anfitriao) escolhe o modo e manda comecar
     leCorpo(req, 200, m => {
       if (m?.j !== 1 || !MODOS.includes(m.modo)) return;
@@ -260,6 +319,10 @@ const servidor = http.createServer((req, res) => {
   res.writeHead(404); res.end();
 });
 servidor.on('upgrade', websocket);
+servidor.on('error', e => {                       // abriu duas vezes: o jogo ja esta no ar, nao e defeito
+  console.error(e.code === 'EADDRINUSE' ? `A porta ${PORT} ja esta em uso. Se o jogo ja esta aberto, use a tela em http://localhost:${PORT}. Se nao, feche o outro programa.` : e.message);
+  process.exit(1);
+});
 servidor.listen(PORT, '0.0.0.0', () => {
   console.log(`Tela do PC:  http://localhost:${PORT}`);
   console.log(`Celulares:   http://${ip()}:${PORT}/c`);
