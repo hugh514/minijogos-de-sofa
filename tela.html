@@ -1080,7 +1080,7 @@ function acompanha(dt, t, noPalco, podio) {
     if (!g.visible) { u.novo = true; continue; }       // ao reaparecer nasce no lugar, em vez de vir deslizando de onde estava
     // palco: ao lado do dono, no degrau do podio ou no assento do sofa (ali sempre a direita: cada pet tem o vao dele, um pouco a frente das maos). Arena: atras e um pouco de lado de para onde ele anda.
     const ax = noPalco ? px + (podio ? 1.12 : 1.26) * esc : px - (s.dx * 0.95 - s.dz * 0.85) * esc;
-    const az = noPalco ? pz + (podio ? 0.95 : 1) * esc : pz - (s.dz * 0.95 + s.dx * 0.85) * esc;
+    const az = noPalco ? pz + (podio ? 0.95 : 1.2) * esc : pz - (s.dz * 0.95 + s.dx * 0.85) * esc;
     const pos = g.position;
     if (salto || u.novo) { pos.set(ax, chao, az); u.y = chao; u.vel = 0; u.novo = false; g.rotation.y = 0; }
     else {
@@ -1530,6 +1530,7 @@ window.__jogo = id => pulaPara(p, JOGOS.find(j => j.id === id));
 window.__registra = j => registra(comMinimo(j));
 window.__bonecos = bonecos;
 window.__pets = pets;
+window.__veste = m => aplicaPerfil(m);       // para o teste automatico: troca chapeu e pet sem passar pelo celular
 window.__atores = atores;
 window.__cores = idxCor;
 window.__mesmaCor = mesmaCor;
