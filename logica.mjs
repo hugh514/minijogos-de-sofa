@@ -1064,7 +1064,10 @@ function terminaFesta(p) {
     if (escudo !== undefined) p.anuncios.push({ tipo: 'escudo', quem: escudo });
     else {
       const antes = js.map(j => j.pontos);
-      js.forEach((j, i) => { if (venceu(p, i)) j.pontos = Math.min(p.alvo, j.pontos + vale + dobro); });
+      const novo = p.regra === 'rei' ? p.vencedor : -1, defendeu = novo >= 0 && novo === p.rei ? 1 : 0;
+      js.forEach((j, i) => { if (venceu(p, i)) j.pontos = Math.min(p.alvo, j.pontos + vale + dobro + defendeu); });
+      if (defendeu) p.anuncios.push({ tipo: 'defesa', quem: novo }); else if (novo >= 0) p.anuncios.push({ tipo: 'trono', quem: novo, de: p.rei });
+      if (novo >= 0) p.rei = novo;
       pagaEmbalo(p, [...js.keys()].filter(i => venceu(p, i)), antes);
     }
     p.escudoSegurou = escudo !== undefined;
@@ -1101,12 +1104,15 @@ const limpaHistorico = h => (Array.isArray(h) ? h.filter(id => typeof id === 'st
 // Em Cada um por si so um pontua por rodada: com mais gente no sofa a partida a 10 pontos passava de 25 rodadas.
 // O alvo encolhe com o numero de jogadores para a partida durar perto do Duelo (umas 15 rodadas).
 export const ALVO_VS = { 2: PONTOS_VITORIA, 3: 8, 4: 6, 5: 6 };
-const alvoDe = p => (elegiveis(p.modo, p.n).length < ELEGIVEIS_ALVO_CURTO ? PONTOS_CURTO : p.modo === 'vs' ? ALVO_VS[p.n] ?? PONTOS_VITORIA : p.modo === 'times' && p.n === MAX_JOGADORES ? ALVO_VS[MAX_JOGADORES] : PONTOS_VITORIA);
+// Rei do sofa (p.regra 'rei', so em Cada um por si): quem vence toma o trono (p.rei) e quem vence sentado nele defende e ganha 1 a mais.
+export const ALVO_REI = 8;
+const regraDe = (modo, regra) => (modo === 'vs' && regra === 'rei' ? 'rei' : '');
+const alvoDe = p => (p.regra === 'rei' ? ALVO_REI : elegiveis(p.modo, p.n).length < ELEGIVEIS_ALVO_CURTO ? PONTOS_CURTO : p.modo === 'vs' ? ALVO_VS[p.n] ?? PONTOS_VITORIA : p.modo === 'times' && p.n === MAX_JOGADORES ? ALVO_VS[MAX_JOGADORES] : PONTOS_VITORIA);
 
-export function criaPartida(rng = Math.random, { n = 2, modo = 'classico', historico = [] } = {}) {
+export function criaPartida(rng = Math.random, { n = 2, modo = 'classico', historico = [], regra = '' } = {}) {
   confereModo(n, modo);
   const p = {
-    rng, fila: [], prioridade: [], noitesVistas: [], jogo: null, historico: limpaHistorico(historico), modsVistos: {}, rodada: 0, eventos: [], erros: [], anuncios: [], n, modo,
+    rng, fila: [], prioridade: [], noitesVistas: [], jogo: null, historico: limpaHistorico(historico), modsVistos: {}, rodada: 0, eventos: [], erros: [], anuncios: [], n, modo, regra: regraDe(modo, regra), rei: -1,
     noites: { jogadas: 0, vencidas: 0 }, duelos: 0, duelo: null, seq: Array(n).fill(0), deficit: Array(n).fill(0), campeao: undefined,       // vitorias seguidas e maior desvantagem (para "virada")
     jogadores: Array.from({ length: n }, novoJogador),
   };
@@ -1117,7 +1123,7 @@ export function criaPartida(rng = Math.random, { n = 2, modo = 'classico', histo
 
 export function reinicia(p) {
   for (const j of p.jogadores) { j.pontos = 0; j.direito = false; j.carta = null; j.escudos = 0; }
-  p.escudoSegurou = false;
+  p.escudoSegurou = false; p.rei = -1;
   for (const j of p.jogadores) { j.itensPartida = 0; j.itemGasto = null; }       // itens: o limite por partida recomeca
   p.seq = p.jogadores.map(() => 0); p.deficit = p.jogadores.map(() => 0); p.campeao = undefined; p.campeoes = undefined;
   esquece(p); p.noitesVistas = [];
@@ -1128,9 +1134,9 @@ export function reinicia(p) {
 }
 
 // Troca o numero de jogadores e o modo e recomeca a partida (quem ja estava mantem o objeto e os contadores do celular).
-export function configura(p, { n = p.n, modo = p.modo } = {}) {
+export function configura(p, { n = p.n, modo = p.modo, regra = '' } = {}) {
   confereModo(n, modo);
-  p.n = n; p.modo = modo;
+  p.n = n; p.modo = modo; p.regra = regraDe(modo, regra);
   while (p.jogadores.length < n) p.jogadores.push(novoJogador());
   p.jogadores.length = n;
   p.fila = [];       // outro modo ou outro numero de jogadores: o baralho de antes nao serve (o esquece fica no reinicia)

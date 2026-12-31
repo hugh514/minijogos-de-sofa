@@ -100,7 +100,7 @@ const SLOTS = 5;                                // de 1 a 5 jogadores (o Classic
 const celulares = Array.from({ length: SLOTS }, () => new Set());       // conexoes SSE de cada jogador
 const perfis = Array(SLOTS).fill(null);         // ultimo perfil (nome e skin) de cada jogador, ja em JSON
 const estado = Array(SLOTS).fill('{}');         // ultimo estado de controle mandado pela tela, por jogador
-const MODOS = ['classico', 'vs', 'times', 'coop'];
+const MODOS = ['classico', 'vs', 'rei', 'times', 'coop'];
 let escolha = null;                             // ultima escolha de modo do anfitriao (Jogador 1), ja em JSON
 
 // Rede de casa costuma ser 192.168; 10.x e 172.16-31 vem depois (VPN tambem usa essas faixas).

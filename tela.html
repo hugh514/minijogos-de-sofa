@@ -21,6 +21,7 @@
     background:linear-gradient(180deg,#421c3bf0,#210d1df0);border:.13em solid #ffffff2e;box-shadow:0 .28em 0 #0008,0 .7em 1.5em #0007;transform:skewX(-5deg)}
   .cartao::after{content:'';position:absolute;left:.9em;right:.9em;bottom:.18em;height:.24em;border-radius:1em;background:var(--cor)}
   .cartao.dir{flex-direction:row-reverse;padding:.5em .55em .65em 1em;transform:skewX(5deg)}
+  .cartao.rei::after{content:'';position:absolute;left:1.05em;top:-.62em;width:2.2em;height:1.15em;background:#ffc531;clip-path:polygon(0 25%,25% 60%,50% 0,75% 60%,100% 25%,90% 100%,10% 100%)}
   .cartao.quase{animation:quase .7s ease-in-out infinite alternate}
   @keyframes quase{from{box-shadow:0 .28em 0 #0008,0 0 0 .1em #ffd84d}to{box-shadow:0 .28em 0 #0008,0 0 1.6em .35em #ffd84d}}
   .rosto{width:3.2em;height:3.2em;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:.26em;
@@ -285,6 +286,7 @@
     box-shadow:0 .12em 0 #000a,0 0 0 .06em #fff,0 0 1.4em var(--fundo,#e5383b);animation:carimbo .55s cubic-bezier(.2,1.6,.4,1) both}
   .anun.fogo{--fundo:#ff6a1a;background:linear-gradient(90deg,#ff3d1a,#ffb020,#ff3d1a);background-size:200% 100%;animation:carimbo .55s cubic-bezier(.2,1.6,.4,1) both,fogo .8s linear infinite}
   .anun.virada{--fundo:#9b5cf6}
+  .anun.trono{--fundo:#e0a100;color:#241600;-webkit-text-stroke:0;text-shadow:none}
   .anun.match{--fundo:#e5383b}
   .anun.escudo{--fundo:#2f7df6}
   @keyframes carimbo{0%{transform:skewX(-8deg) rotate(1.5deg) scale(3);opacity:0}60%{opacity:1}100%{transform:skewX(-8deg) rotate(1.5deg)}}
@@ -1558,13 +1560,15 @@ const visto = Array(SLOTS).fill(0), conectado = Array(SLOTS).fill(false);
 let iniciou = false;
 
 // ---------- menu de modos: o Jogador 1 escolhe no celular, a espera mostra, e COMECAR (ou Enter) comeca ----------
-// Os ids (classico, vs, times, coop) sao os mesmos do servidor e do motor; so o texto mudou.
+// Os ids sao os mesmos do servidor; 'rei' roda no motor como 'vs' com a regra do trono.
 const MODOS_TXT = {
   classico: ['Duelo', 'Dois no sofá. Quem fizer 10 primeiro leva'],
   vs: ['Cada um por si', 'De 2 a 5. Ponto só para quem vencer'],
+  rei: ['Rei do sofá', 'Vença para tomar o trono (1 ponto) e defenda (2). Até 8'],
   times: ['Duplas', ''],
   coop: ['Todos juntos', 'Vocês contra o jogo por 5 noites'],
 };
+const modoMotor = m => m === 'rei' ? 'vs' : m;
 let parceiro = 2;       // quem joga com o Jogador 1 nas Duplas (indice do lugar: 1, 2 ou 3); o anfitriao escolhe no celular
 const rivais = () => [1, 2, 3].filter(i => i !== parceiro);
 const dicaModo = m => m !== 'times' ? MODOS_TXT[m][1] : seguidos() >= SLOTS ? 'Com 5: um descansa por rodada e as duplas mudam. Ponto para cada um da dupla'
@@ -1597,16 +1601,17 @@ function faltaPara(modo) {       // texto do que impede de comecar este modo ago
   return quebrado(modo, modo === 'classico' ? 2 : seg);
 }
 function quebrado(modo, n) {       // o unico minijogo do modo quebrou: nao deixa comecar de novo (so avisa; "ainda carregando" e outro caso)
+  modo = modoMotor(modo);
   return elegiveis(modo, n).length && !jogavel(modo, n) ? 'Esta brincadeira está sem minijogo agora' : '';
 }
 function comecaPartida(teclado = false) {
   if (iniciou) return;
-  const modo = escolhaModo, seg = seguidos(), n = modo === 'classico' ? 2 : modo === 'times' ? Math.min(seg, SLOTS) : seg;       // Duplas com 4 (duplas fixas) ou com 5 (um descansa e as duplas mudam)
+  const modo = modoMotor(escolhaModo), regra = escolhaModo === 'rei' ? 'rei' : '', seg = seguidos(), n = modo === 'classico' ? 2 : modo === 'times' ? Math.min(seg, SLOTS) : seg;       // Duplas com 4 (duplas fixas) ou com 5 (um descansa e as duplas mudam)
   const falta = teclado && modo === 'classico' ? quebrado(modo, 2) : faltaPara(modo);
   if (falta) return avisa(falta);
   if (modo !== 'classico' && !elegiveis(modo, n).length) return avisa('Ainda carregando os minijogos. Tente em 5 segundos');
   sentaDupla(2);       // desfaz a troca da partida anterior enquanto os jogadores dela ainda existem
-  if (modo !== p.modo || n !== p.n) configura(p, { n, modo });
+  if (modo !== p.modo || n !== p.n || regra !== p.regra) configura(p, { n, modo, regra });
   if (modo === 'times' && n === 4) sentaDupla(parceiro);       // so depois do configura: os 4 jogadores ja existem e os contadores de cada celular trocam junto
   iniciou = true; zeraNoite();
   limpaEscolha();
@@ -2550,6 +2555,15 @@ function mostraReacao(i, k) {
   window.__reacoes[i]++;
 }
 const cartaoEl = i => document.querySelector('#placar .cartao[data-i="' + i + '"]');       // o cartao do jogador i no placar (J1 e J3 ficam juntos a esquerda)
+// Rei do sofa: quem esta no trono veste a coroa no lugar do chapeu, na arena e no sofa
+const coroaRei = chapeu(2); coroaRei.scale.setScalar(1.3); coroaRei.position.y = -0.18;
+function animaCoroa() {
+  const rei = iniciou && p.fase !== 'fim' ? p.rei : -1;
+  for (const lista of [atores, bonecos]) lista.forEach((b, i) => { b.userData.chapeu.visible = i !== rei; });
+  const corpo = (palco.visible ? atores : bonecos)[rei]?.userData.corpo;
+  if (corpo !== (coroaRei.parent ?? undefined)) { coroaRei.removeFromParent(); corpo?.add(coroaRei); }
+}
+window.__coroa = () => ({ quem: p.rei, vestida: [atores, bonecos].map(l => l.findIndex(b => b.userData.corpo === coroaRei.parent)), semChapeu: atores.findIndex(b => !b.userData.chapeu.visible) });
 function animaReacoes(dt) {
   for (let i = 0; i < SLOTS; i++) {
     const alvo = palco.visible ? atores[i] : bonecos[i], esc = alvo.scale.x;
@@ -2807,7 +2821,7 @@ function desenha(dt, t) {
   itensNaTela(dt, t, noPalco);
   acompanha(dt, t, noPalco, podio);
   moveParticulas(dt);
-  animaReacoes(dt);
+  animaReacoes(dt); animaCoroa();
   if (divide) {                       // tela dividida: metade esquerda = jogador 1, direita = jogador 2
     const w = Math.floor(innerWidth / 2), h = innerHeight;
     renderer.setScissorTest(true);
@@ -2888,6 +2902,7 @@ function celularDaEspera(i) {
   const auto = autoSeg() || null, seg = seguidos();
   // qtd: quantos minijogos cada brincadeira tem com quem esta no sofa agora; nomes e cores: para as pilulas de quem esta conectado
   const qtd = { classico: elegiveis('classico', 2).length, vs: elegiveis('vs', Math.max(2, seg)).length, times: elegiveis('times', seg >= SLOTS ? SLOTS : 4).length, coop: elegiveis('coop', Math.max(2, seg)).length };
+  qtd.rei = qtd.vs;
   return { jogo: '', modo: 'espera', texto: agora, sala: { modo: escolhaModo, par: parceiro + 1, on: conectado.slice(), seg, auto, qtd, nomes: LUGARES.map(nome), cores: LUGARES.map(css),
     faltas: Object.fromEntries(Object.keys(MODOS_TXT).map(m => [m, faltaPara(m)])) } };
 }
@@ -3018,6 +3033,7 @@ function cartaoJogo(j, quase, completo) {       // apresentacao do minijogo; com
   const vale = p.mod?.pontos > 1 ? 'Vale ' + p.mod.pontos + ' pontos!' : 'Vale 1 ponto.';
   const obs = (j.duracao > 0 ? `${Math.round(j.duracao)} segundos. ` : '') + (ehCoop(p) ? (p.mod?.pontos > 1 ? `Venceram juntos, ${p.mod.pontos} pontos para cada um. Falharam, ninguém leva` : 'Venceram juntos, ponto para todos. Falharam, ninguém leva')
     : timesFixos() ? `${p.mod?.pontos > 1 ? 'Vale ' + p.mod.pontos + ' pontos para o time.' : 'Ponto para o time.'} ${p.alvo} e a dupla leva`
+    : p.regra === 'rei' ? `${p.mod?.pontos > 1 ? `Vale ${p.mod.pontos} pontos` : 'Vale 1 ponto'}, e defender o trono vale mais 1. ${p.alvo} e acabou`
     : rodizioDuplas() ? `${p.mod?.pontos > 1 ? p.mod.pontos + ' pontos' : 'Ponto'} para cada um da dupla. ${p.alvo} e acabou` : p.mod?.pontos > 1 ? vale : `${vale} ${p.alvo} e acabou`);
   const descansa = todos().filter(i => p.duelo && !p.duelo.includes(i));
   const folgas = descansa.map(i => `<div class="folga" style="--cor:${css(i)}">${limpa(nome(i))} ${saiu(i) ? 'saiu do sofá' : timesFixos() ? 'torce nesta rodada' : 'descansa nesta rodada<small>volta na próxima</small>'}</div>`).join(' ');
@@ -3028,7 +3044,7 @@ function cartaoJogo(j, quase, completo) {       // apresentacao do minijogo; com
     : p.duelo ? folgas
     : p.modo === 'times' ? duplaTxt(0, 2, 1, 3) : '';
   const mini = p.jogadores.length > 2, chama = '<div class="chama">Leu? Toque em <b>Entendi</b><br>no celular</div>';
-  return `<div class="cx${p.jogadores.length > 2 ? ' varios' : ''}">${tempero}${faixaMp}${coop}${embalados.length ? `<div class="oferta">${embalados.map(nomeHtml).join(' e ')} ${embalados.length > 1 ? 'entram' : 'entra'} no embalo</div>` : ''}<div class="rot">Agora é</div><h2 class="tit">${nomeJ}</h2><p>${dica}</p>${oferta}` +
+  return `<div class="cx${p.jogadores.length > 2 ? ' varios' : ''}">${tempero}${faixaMp}${coop}${p.jogadores[p.rei] ? `<div class="oferta">${nomeHtml(p.rei)} está no trono${deFora(p.rei) ? ' e descansa' : '. Tire a coroa!'}</div>` : ''}${embalados.length ? `<div class="oferta">${embalados.map(nomeHtml).join(' e ')} ${embalados.length > 1 ? 'entram' : 'entra'} no embalo</div>` : ''}<div class="rot">Agora é</div><h2 class="tit">${nomeJ}</h2><p>${dica}</p>${oferta}` +
     `<div class="como">${ilustra(j)}<div class="ctl">${resumoControle(j)}</div></div><div class="obs">${obs}.${quantosAmam(j.id)}</div>${times}` +
     (mini ? `${chama}<div class="prontos mini">${todos().map(st).join('')}</div></div>` : `<div class="prontos">${st(0)}${chama}${st(1)}</div></div>`);
 }
@@ -3076,6 +3092,8 @@ function anuncios() {
     if (a.tipo === 'virada') return `<div class="anun tit virada">Virou! ${quem} ${p.jogadores[0].pontos === p.jogadores[1].pontos ? 'buscou o empate' : 'passou na frente'}</div>`;
     if (a.tipo === 'embalo' && p.jogadores[a.quem]) return `<div class="anun tit virada">${limpa(nome(a.quem))} no embalo: ponto a mais!</div>`;
     if (a.tipo === 'roubo' && p.jogadores[a.quem]) return `<div class="anun tit fogo" style="--fundo:${css(a.quem)}">${limpa(nome(a.quem))} roubou ponto de ${(a.de ?? []).map(k => limpa(nome(k))).join(' e ')}!</div>`;
+    if (a.tipo === 'trono' && p.jogadores[a.quem]) return `<div class="anun tit trono">${limpa(nome(a.quem))} tomou o trono${p.jogadores[a.de] ? ' de ' + limpa(nome(a.de)) : ''}!</div>`;
+    if (a.tipo === 'defesa' && p.jogadores[a.quem]) return `<div class="anun tit trono">${limpa(nome(a.quem))} defendeu o trono: ponto em dobro!</div>`;
     if (a.tipo === 'match' && p.fase !== 'fim') return `<div class="anun tit match">${a.quem === 2 ? 'Os dois a um ponto do título!' : quem + ' está a um ponto do título'}</div>`;
     return '';
   }).join('');
@@ -3157,7 +3175,7 @@ function hud(agora) {
   // placar: um cartao por jogador, com as estrelas da partida (o primeiro span e sempre o nome do jogador 1)
   const mini = p.jogadores.length > 2, times = p.modo === 'times';
   const tm = i => (times ? timeNaRodada(p, i) : -1);       // time de cada um nesta rodada (nas Duplas com 5 muda a cada rodada, e quem descansa nao tem)
-  const cartao = i => `<div class="cartao ${i % 2 ? 'dir' : 'esq'}${deFora(i) && !fimRodada ? ' fora' : ''}${mini ? ' mini' : ''}${tm(i) >= 0 ? ' time' : ''}${quase[i] ? ' quase' : ''}" data-i="${i}" style="--cor:${css(i)}${tm(i) >= 0 ? ';--time:' + hex(TIMES[tm(i)]) : ''}"><div class="rosto"><b></b><b></b></div>` +
+  const cartao = i => `<div class="cartao ${i % 2 ? 'dir' : 'esq'}${deFora(i) && !fimRodada ? ' fora' : ''}${mini ? ' mini' : ''}${tm(i) >= 0 ? ' time' : ''}${quase[i] ? ' quase' : ''}${p.rei === i ? ' rei' : ''}" data-i="${i}" style="--cor:${css(i)}${tm(i) >= 0 ? ';--time:' + hex(TIMES[tm(i)]) : ''}"><div class="rosto"><b></b><b></b></div>` +
     `<div class="info">${nomeHtml(i)}<div class="pips">${Array.from({ length: alvo }, (_, k) => `<i class="${k < pts[i] ? 'on' : ''}${k === pts[i] - 1 && pts[i] > pontosVistos[i] ? ' novo' : ''}"></i>`).join('')}</div></div>` +
     `<div class="num tit">${pts[i]}</div>${extras(i)}</div>`;
   poe('placar', mini ? `<div class="lado">${todos().filter(i => i % 2 === 0).map(cartao).join('')}</div><div class="lado">${todos().filter(i => i % 2).map(cartao).join('')}</div>` : cartao(0) + cartao(1));
