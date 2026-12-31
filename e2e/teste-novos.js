@@ -43,7 +43,11 @@ async function celular(browser, n) {
   const estado = () => ev(() => ({ fase: window.__p.fase, t: window.__p.t, jogo: window.__p.jogo.id, modo: window.__p.modo, n: window.__p.n, erros: window.__p.erros }));
   globalThis.__estado = estado;
   const fones = [];
-  const toque = (page, type, x, y) => page.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+  // o joystick e fixo: o dedo desce no centro da base, e os movimentos do teste valem a partir dali
+  const toque = async (page, type, x, y) => {
+    if (type === 'touchStart') page.desvio = await page.evaluate(([x, y]) => { const r = document.getElementById('base').getBoundingClientRect(); return r.width ? [r.left + r.width / 2 - x, r.top + r.height / 2 - y] : [0, 0]; }, [x, y]);
+    await page.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + page.desvio[0], y: y + page.desvio[1], id: 1 }] });
+  };
 
   async function anda(lista, ms, dir) {
     await Promise.all(lista.map(f => toque(f, 'touchStart', 150, 220)));
@@ -86,6 +90,7 @@ async function celular(browser, n) {
     if (fotoExplica) { await espera(1500); await foto(fotoExplica); }
     for (let i = 0; i < fones.length; i++) await prontoDe(i);
     await fase('jogando');
+    await ev(() => { for (const j of window.__p.jogadores) j.carta = null; });      // o placar conferido nao depende da carta sorteada (Vale dobro)
   }
   const termina = async () => { await tela.waitForFunction(() => ['resultado', 'fim'].includes(window.__p.fase), null, { timeout: 60000 }); await espera(900); };
   const semErro = async rotulo => {
@@ -194,7 +199,7 @@ async function celular(browser, n) {
   await anda(fones, 2500, (i, k) => roda(i, k));
   await foto('bandeira-1-comeco'); await foto('bandeira-celular-j4', fones[3]);
   await tela.waitForFunction(() => window.__p.t > 1.8, null, { timeout: 5000 });
-  await ev(() => { const p = window.__p, b = p.dados.bandeira; p.jogadores.forEach((j, i) => Object.assign(j, { x: i === 0 ? b.x + 0.4 : 5 * Math.cos(i), z: i === 0 ? b.z : 5 * Math.sin(i), vx: 0, vz: 0 })); });
+  await ev(() => { const p = window.__p, b = p.dados.bandeira; Object.assign(p.dados, { com: -1 }); p.dados.nopega.fill(0);  /* alguem pode ter pego na caminhada */ p.jogadores.forEach((j, i) => Object.assign(j, { x: i === 0 ? b.x + 0.4 : 5 * Math.cos(i), z: i === 0 ? b.z : 5 * Math.sin(i), vx: 0, vz: 0 })); });
   await espera(1500); await todosApareceram(4);
   assert.equal(await ev(() => window.__p.dados.com), 0, 'J1 pegou a bandeira');
   await foto('bandeira-2-meio-carregando');
