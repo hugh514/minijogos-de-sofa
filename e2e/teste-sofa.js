@@ -47,10 +47,10 @@ const erros = [];
           }
           await new Promise(ok => requestAnimationFrame(ok));
         }
-        return { ...pior, medidos: vis.length };
+        return { ...pior, medidos: vis.length, palco: window.__atores[0].parent.visible };
       }, { k, chapeu, lugares });
       if (process.env.MEDE) { console.log(onde, 'pet', k, 'chapeu', chapeu, JSON.stringify(r)); continue; }
-      assert.ok(r.medidos > 0);
+      assert.ok(r.medidos > 0 && r.palco, onde + ': bonecos em cena durante a medicao');
       for (const e of ['maoChapeu', 'maoPet', 'petCorpo']) assert.ok(r[e] > 0, `${onde}, pet ${k}, chapeu ${chapeu}: ${e} ${r[e].toFixed(2)}`);
     }
   };
@@ -108,7 +108,8 @@ const erros = [];
   await tela.keyboard.press('Enter');
   await tela.waitForFunction(() => window.__sala().iniciou);
   await tela.evaluate(() => { const p = window.__p; p.jogadores.forEach((j, i) => { j.pontos = i ? 2 : p.alvo; }); Object.assign(p, { fase: 'fim', vencedor: 0, t: 0 }); });
-  await tela.waitForTimeout(3000);
+  await tela.waitForFunction(() => window.__atores[0].parent.visible, null, { timeout: 15000 });       // o corte da arena para o podio
+  await tela.waitForTimeout(1500);
   await tela.screenshot({ path: path.join(FOTOS, 'podio.png') });
   await folgas('podio', [1, 2, 3, 4, 5]);
   console.log('ok aceno e comemoracao: mao livre de chapeu e de pet');
