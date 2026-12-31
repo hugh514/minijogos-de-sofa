@@ -89,7 +89,7 @@ Os números atuais, medidos no código:
 - **Mais de 1850 testes** em `npm test` (motor, servidor, leitura estática da tela e do controle, e um arquivo por minijogo), em cerca de 3 minutos.
 - **10 especificações**, com critérios de aceite ligados aos testes. Onde não há teste automatizado, a tabela diz isso.
 - **5 registros de decisão** (ADR).
-- **12 scripts de navegador** em `e2e/`, rodados à mão com `npm run e2e`. Eles não fazem parte do CI.
+- **13 scripts de navegador** em `e2e/`, rodados à mão com `npm run e2e`. Eles não fazem parte do CI.
 - O CI (`.github/workflows/testes.yml`) roda `npm test` em Ubuntu e Windows a cada push e pull request.
 
 Onde ler mais:

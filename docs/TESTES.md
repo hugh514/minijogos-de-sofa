@@ -15,7 +15,7 @@ Medidos com `npm test` (Node 26, `node --test *.test.mjs jogos/*.test.mjs`), que
 | Trava dos 5 segundos, em todos os minijogos | `jogos/minimo-5s.test.mjs` | 86 |
 | **Total de `npm test`** | | **1259** |
 
-Há ainda 8 scripts de navegador em `e2e/`, que não entram nessa conta.
+Há ainda 13 scripts de navegador em `e2e/`, que não entram nessa conta.
 
 Para refazer a medição:
 
@@ -30,7 +30,7 @@ O número muda quando se acrescenta um minijogo. Os 1259 valem para o estado atu
 
 ```
               /\
-             /  \     Navegador (Playwright), 8 scripts, sob demanda
+             /  \     Navegador (Playwright), 13 scripts, sob demanda
             /----\
            /      \   Tela e controle por leitura estática, 15 testes
           /--------\
@@ -89,7 +89,7 @@ node --test jogos/zumbis-coop.test.mjs                       # um arquivo
 node --test --test-name-pattern="comMinimo" jogos/minimo-5s.test.mjs   # só testes cujo nome casa
 
 npx playwright install chromium    # uma vez
-npm run e2e                        # os 8 scripts de navegador
+npm run e2e                        # os 13 scripts de navegador
 ```
 
 No CI (`.github/workflows/testes.yml`), a cada push e pull request, roda `npm ci --omit=dev` e `npm test` em Ubuntu e Windows, com Node 22. Os testes de navegador ficam de fora do CI e são rodados à mão antes de mesclar algo visual.

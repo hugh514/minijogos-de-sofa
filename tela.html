@@ -953,7 +953,7 @@ function montaBoneco(g, i) {
   const contato = sombraContato(RAIO * 1.55, 0.5);
   g.add(corpo, anel, placa, aura, auraAro, anelTime, contato);
   // anel aceso = empurrao pronto. corpo fica em userData porque alguns minijogos viram o boneco por ali.
-  Object.assign(g.userData, { corpo, contato, casca, anel, anelTime, placa, aura, auraAro, gira: ch.userData.gira, flutua: ch.userData.flutua, olhos, palpebras, pes, maos, bracos, boca, alvoY: 0,
+  Object.assign(g.userData, { corpo, contato, casca, anel, anelTime, placa, aura, auraAro, chapeu: ch, gira: ch.userData.gira, flutua: ch.userData.flutua, olhos, palpebras, pes, maos, bracos, boca, alvoY: 0,
     anim: { fase: 0, pisca: 1 + Math.random() * 3, s: 1, sv: 0, y: 0, cd: 0, rastro: 0 } });
 }
 function fazBoneco(i) { montaBoneco(bonecos[i], i); montaBoneco(atores[i], i); atores[i].userData.anel.visible = false; }
@@ -1077,7 +1077,7 @@ function acompanha(dt, t, noPalco, podio) {
       s.acum = Math.min(3, s.acum + dt * tr[5] * Math.min(1, vel / 4));
       for (; s.acum >= 1; s.acum--) soltaRastro(tr, px - s.dx * 0.75 * esc, chao + 0.2 * esc, pz - s.dz * 0.75 * esc, esc);
     }
-    if (!g.visible) continue;
+    if (!g.visible) { u.novo = true; continue; }       // ao reaparecer nasce no lugar, em vez de vir deslizando de onde estava
     // palco: ao lado do dono, no degrau do podio ou no assento do sofa (ali sempre a direita: cada pet tem o vao dele, um pouco a frente das maos). Arena: atras e um pouco de lado de para onde ele anda.
     const ax = noPalco ? px + (podio ? 1.12 : 1.26) * esc : px - (s.dx * 0.95 - s.dz * 0.85) * esc;
     const az = noPalco ? pz + (podio ? 0.95 : 1) * esc : pz - (s.dz * 0.95 + s.dx * 0.85) * esc;
@@ -1152,8 +1152,8 @@ function anima(b, e, dt, t) {
   c.rotation.z = balanco;
   u.maos.forEach((m, k) => {
     const ld = k ? 1 : -1, sw = Math.sin(a.fase + (k ? 0 : Math.PI));
-    if (aceno && k) { const g = 0.55 + Math.sin(t * 7) * 0.3; m.position.set(ld * (0.7 + Math.cos(g) * 0.45), -0.02 + Math.sin(g) * 0.45, 0.2); }       // aceno: o braco gira no ombro
-    else if (feliz) m.position.set(ld * 1.02, 0.46 + Math.sin(t * 15 + k * 2) * 0.08, 0.15);
+    if (aceno && k) { const g = 0.55 + Math.sin(t * 7) * 0.3; m.position.set(ld * (0.7 + Math.cos(g) * 0.45), -0.02 + Math.sin(g) * 0.45, 0.46); }       // aceno: o braco gira no ombro
+    else if (feliz) m.position.set(ld * 1.02, 0.46 + Math.sin(t * 15 + k * 2) * 0.08, 0.46);       // um pouco a frente: nao entra no fone nem na aba do chapeu
     else if (triste || sono) m.position.set(ld * 0.8, -0.36, 0.28);
     else m.position.set(ld * 0.86, -0.12 + (chao ? 0 : 0.4), 0.1 + sw * 0.32 * passo);
     const br = u.bracos[k];       // o braco liga o ombro a mao
