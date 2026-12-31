@@ -1612,6 +1612,8 @@ function comecaPartida(teclado = false) {
   if (modo !== 'classico' && !elegiveis(modo, n).length) return avisa('Ainda carregando os minijogos. Tente em 5 segundos');
   sentaDupla(2);       // desfaz a troca da partida anterior enquanto os jogadores dela ainda existem
   if (modo !== p.modo || n !== p.n || regra !== p.regra) configura(p, { n, modo, regra });
+  else if (p.notas) reinicia(p);       // o baralho de agora nasceu antes de as notas chegarem
+  ultimoJogado = null;
   if (modo === 'times' && n === 4) sentaDupla(parceiro);       // so depois do configura: os 4 jogadores ja existem e os contadores de cada celular trocam junto
   iniciou = true; zeraNoite();
   limpaEscolha();
@@ -1622,7 +1624,7 @@ const T_REVANCHE = 20, querRevanche = Array(SLOTS).fill(false);
 let noite;
 function zeraNoite() { noite = { seq: Array(SLOTS).fill(0), viradas: Array(SLOTS).fill(0), torcidas: Array(SLOTS).fill(0) }; querRevanche.fill(false); }
 zeraNoite();
-function recomeca() { reinicia(p); zeraNoite(); premios.fill(null); }
+function recomeca() { ultimoJogado = null; reinicia(p); zeraNoite(); premios.fill(null); }
 function medalhas() {       // ate 3 medalhas da noite no podio: so aparece quem fez alguma coisa
   const melhor = (v, min) => { const m = Math.max(...todos().map(i => v[i])); return m >= min ? { i: todos().find(i => v[i] === m), n: m } : null; };
   const s = melhor(noite.seq, 2), vi = melhor(noite.viradas, 1), t = melhor(noite.torcidas, 1);
@@ -1687,7 +1689,7 @@ buscaNotas(); $('ajRank').addEventListener('toggle', buscaNotas);       // de no
 // Versao nova no ar (o servidor avisa): no menu a tela se atualiza sozinha em T_ATUALIZA; no meio da partida so mostra o aviso, e a troca espera o menu ou um clique.
 const T_ATUALIZA = 4000;
 let versaoAberta = null, versaoNova = null, atualizaEm = 0, certezaAte = 0;
-function recarrega() { try { sessionStorage.setItem('atualizou', versaoNova.nota); if (iniciou || !modoPadrao) sessionStorage.setItem('modoAntes', escolhaModo); } catch {} location.reload(); }
+function recarrega() { try { sessionStorage.setItem('atualizou', versaoNova.nota); if (iniciou || !modoPadrao) sessionStorage.setItem('modoAntes', JSON.stringify([escolhaModo, parceiro])); } catch {} location.reload(); }
 function recebeVersao(m) {
   versaoAberta ??= m.versao;
   versaoNova = m.versao === versaoAberta ? null : { nota: String(m.nota ?? '').slice(0, 140) };
@@ -1708,8 +1710,8 @@ $('atualiza').onclick = () => { if (!versaoNova) return;
   else if (!iniciou || performance.now() > certezaAte - 4200) recarrega();       // clique duplo nao confirma
 };
 try {       // depois de atualizar, a sala volta no modo que o grupo jogava e espera o anfitriao
-  const m = sessionStorage.getItem('modoAntes'); sessionStorage.removeItem('modoAntes');
-  if (Object.hasOwn(MODOS_TXT, m ?? '')) { escolhaModo = m; modoPadrao = false; semAuto = true; }
+  const [m, par] = JSON.parse(sessionStorage.getItem('modoAntes')) ?? []; sessionStorage.removeItem('modoAntes');
+  if (Object.hasOwn(MODOS_TXT, m ?? '')) { escolhaModo = m; modoPadrao = false; semAuto = true; if ([1, 2, 3].includes(par)) parceiro = par; }
 } catch {}
 try { const nota = sessionStorage.getItem('atualizou'); sessionStorage.removeItem('atualizou'); if (nota !== null) { poe('atualiza', `<b>Jogo atualizado</b>${nota ? `<small>${limpa(nota)}</small>` : ''}`); $('atualiza').hidden = false; setTimeout(() => { $('atualiza').hidden = !versaoNova; }, 12000); } } catch {}
 
@@ -3023,7 +3025,7 @@ function ilustra(j) {       // celular em miniatura com o controle que o minijog
 }
 function cartaoJogo(j, quase, completo) {       // apresentacao do minijogo; completo = esperando os dois apertarem PRONTO
   const qs = quase.flatMap((q, i) => (q ? [i] : []));       // quem fecha a partida se vencer esta rodada
-  const falta = p.mod?.pontos > 1 ? 'a uma vitória do título' : 'a um ponto do título';
+  const falta = p.mod?.pontos > 1 || qs.includes(p.rei) ? 'a uma vitória do título' : 'a um ponto do título';
   const mp = !qs.length ? '' : qs.length > 1 && qs.length === quase.length ? (qs.length === 2 ? `Os dois ${falta}!` : `Todo mundo ${falta}!`)
     : (timesFixos() ? NOME_TIME[timeDe(p, qs[0])] : qs.map(i => limpa(nome(i))).join(' e ')) + (qs.length > 1 && !timesFixos() ? ' estão ' : ' está ') + falta + '!';
   const faixaMp = mp ? `<div class="mp tit">${mp}</div><br>` : '';
@@ -3038,11 +3040,11 @@ function cartaoJogo(j, quase, completo) {       // apresentacao do minijogo; com
   const embalados = todos().filter(i => p.jogadores[i].embalo && !deFora(i));
   const quemEscolhe = todos().filter(i => p.jogadores[i].oferta);
   const oferta = quemEscolhe.length ? `<div class="oferta">${quemEscolhe.map(i => nomeHtml(i)).join(' e ')} ${quemEscolhe.length > 1 ? 'estão escolhendo' : 'está escolhendo'} uma carta</div>` : '';
-  const vale = p.mod?.pontos > 1 ? 'Vale ' + p.mod.pontos + ' pontos!' : 'Vale 1 ponto.';
+  const vale = p.mod?.pontos > 1 ? 'Vale ' + p.mod.pontos + ' pontos.' : 'Vale 1 ponto.';
   const obs = (j.duracao > 0 ? `${Math.round(j.duracao)} segundos. ` : '') + (ehCoop(p) ? (p.mod?.pontos > 1 ? `Venceram juntos, ${p.mod.pontos} pontos para cada um. Falharam, ninguém leva` : 'Venceram juntos, ponto para todos. Falharam, ninguém leva')
     : timesFixos() ? `${p.mod?.pontos > 1 ? 'Vale ' + p.mod.pontos + ' pontos para o time.' : 'Ponto para o time.'} ${p.alvo} e a dupla leva`
     : p.regra === 'rei' ? `${p.mod?.pontos > 1 ? `Vale ${p.mod.pontos} pontos` : 'Vale 1 ponto'}, e defender o trono vale mais 1. ${p.alvo} e acabou`
-    : rodizioDuplas() ? `${p.mod?.pontos > 1 ? p.mod.pontos + ' pontos' : 'Ponto'} para cada um da dupla. ${p.alvo} e acabou` : p.mod?.pontos > 1 ? vale : `${vale} ${p.alvo} e acabou`);
+    : rodizioDuplas() ? `${p.mod?.pontos > 1 ? p.mod.pontos + ' pontos' : 'Ponto'} para cada um da dupla. ${p.alvo} e acabou` : `${vale} ${p.alvo} e acabou`);
   const descansa = todos().filter(i => p.duelo && !p.duelo.includes(i));
   const folgas = descansa.map(i => `<div class="folga" style="--cor:${css(i)}">${limpa(nome(i))} ${saiu(i) ? 'saiu do sofá' : timesFixos() ? 'torce nesta rodada' : 'descansa nesta rodada<small>volta na próxima</small>'}</div>`).join(' ');
   const duplaTxt = (a, b, c, d) => `<div class="obs"><b style="color:${hex(TIMES[0])}">Laranja</b>: ${limpa(nome(a))} e ${limpa(nome(b))} &nbsp;contra&nbsp; <b style="color:${hex(TIMES[1])}">Roxo</b>: ${limpa(nome(c))} e ${limpa(nome(d))}</div>`;
@@ -3052,7 +3054,7 @@ function cartaoJogo(j, quase, completo) {       // apresentacao do minijogo; com
     : p.duelo ? folgas
     : p.modo === 'times' ? duplaTxt(0, 2, 1, 3) : '';
   const mini = p.jogadores.length > 2, chama = '<div class="chama">Leu? Toque em <b>Entendi</b><br>no celular</div>';
-  return `<div class="cx${p.jogadores.length > 2 ? ' varios' : ''}">${tempero}${faixaMp}${coop}${p.jogadores[p.rei] ? `<div class="oferta">${nomeHtml(p.rei)} está no trono${deFora(p.rei) ? ' e descansa' : '. Tire a coroa!'}</div>` : ''}${embalados.length ? `<div class="oferta">${embalados.map(nomeHtml).join(' e ')} ${embalados.length > 1 ? 'entram' : 'entra'} no embalo</div>` : ''}<div class="rot">Agora é</div><h2 class="tit">${nomeJ}</h2><p>${dica}</p>${oferta}` +
+  return `<div class="cx${p.jogadores.length > 2 ? ' varios' : ''}">${tempero}${faixaMp}${coop}${p.jogadores[p.rei] ? `<div class="oferta">${nomeHtml(p.rei)} está no trono${saiu(p.rei) ? ', mas saiu do sofá' : deFora(p.rei) ? ' e descansa' : '. Tire a coroa!'}</div>` : ''}${embalados.length ? `<div class="oferta">${embalados.map(nomeHtml).join(' e ')} ${embalados.length > 1 ? 'entram' : 'entra'} no embalo</div>` : ''}<div class="rot">Agora é</div><h2 class="tit">${nomeJ}</h2><p>${dica}</p>${oferta}` +
     `<div class="como">${ilustra(j)}<div class="ctl">${resumoControle(j)}</div></div><div class="obs">${obs}.${quantosAmam(j.id)}</div>${times}` +
     (mini ? `${chama}<div class="prontos mini">${todos().map(st).join('')}</div></div>` : `<div class="prontos">${st(0)}${chama}${st(1)}</div></div>`);
 }
@@ -3101,7 +3103,7 @@ function anuncios() {
     if (a.tipo === 'embalo' && p.jogadores[a.quem]) return `<div class="anun tit virada">${limpa(nome(a.quem))} no embalo: ponto a mais!</div>`;
     if (a.tipo === 'roubo' && p.jogadores[a.quem]) return `<div class="anun tit fogo" style="--fundo:${css(a.quem)}">${limpa(nome(a.quem))} roubou ponto de ${(a.de ?? []).map(k => limpa(nome(k))).join(' e ')}!</div>`;
     if (a.tipo === 'trono' && p.jogadores[a.quem]) return `<div class="anun tit trono">${limpa(nome(a.quem))} tomou o trono${p.jogadores[a.de] ? ' de ' + limpa(nome(a.de)) : ''}!</div>`;
-    if (a.tipo === 'defesa' && p.jogadores[a.quem]) return `<div class="anun tit trono">${limpa(nome(a.quem))} defendeu o trono: ponto em dobro!</div>`;
+    if (a.tipo === 'defesa' && p.jogadores[a.quem]) return `<div class="anun tit trono">${limpa(nome(a.quem))} defendeu o trono: ponto a mais!</div>`;
     if (a.tipo === 'match' && p.fase !== 'fim') return `<div class="anun tit match">${a.quem === 2 ? 'Os dois a um ponto do título!' : quem + ' está a um ponto do título'}</div>`;
     return '';
   }).join('');
@@ -3178,7 +3180,7 @@ function hud(agora) {
   const j = p.jogo, pts = p.jogadores.map(x => x.pontos), v = p.vencedor;
   const podio = p.fase === 'fim' && p.t > T_PODIO, fimRodada = p.fase === 'resultado' || p.fase === 'fim';
   const alvo = p.modo === 'coop' ? NOITES_COOP : p.alvo;       // no coop a partida acaba em 5 noites, nao no alvo de pontos
-  const quase = pts.map(n => n < alvo && n >= alvo - (p.mod?.pontos ?? 1) && p.fase !== 'fim');       // numa rodada que vale mais, quem esta a 2 tambem fecha
+  const quase = pts.map((n, i) => n < alvo && n >= alvo - (p.mod?.pontos ?? 1) - (p.rei === i ? 1 : 0) && p.fase !== 'fim');       // numa rodada que vale mais, quem esta a 2 tambem fecha
 
   // placar: um cartao por jogador, com as estrelas da partida (o primeiro span e sempre o nome do jogador 1)
   const mini = p.jogadores.length > 2, times = p.modo === 'times';

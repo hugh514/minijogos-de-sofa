@@ -38,8 +38,8 @@ test('notas: recusa valor torto e pagina de fora, e nunca mostra quem votou', as
 test('notas: a TV e avisada na hora', async () => {
   const c = new AbortController(), r = await fetch(URL + '/eventos', { signal: c.signal }), le = r.body.getReader(); let txt = '';
   (async () => { try { for (;;) { const { value, done } = await le.read(); if (done) return; txt += Buffer.from(value); } } catch {} })();
-  await espera(150); await manda({ quem: A, jogo: 'sumo', nota: 0 }); await espera(150); c.abort();
-  assert.match(txt, /"notas":\{[^}]*"sumo":\[1,0,0\]/);
+  await espera(150); await manda({ quem: A, jogo: 'sumo-vidas', nota: 0 }); await espera(150); c.abort();
+  assert.match(txt, /"notas":\{[^}]*"sumo-vidas":\[1,0,0\]/);
 });
 
 test('notas: o sorteio adianta os amados e atrasa os que ninguem curtiu, sem tirar nenhum', () => {
@@ -56,4 +56,14 @@ test('notas: o sorteio adianta os amados e atrasa os que ninguem curtiu, sem tir
     for (const id in onde) onde[id] += ordem.indexOf(id) / N;
   }
   assert.ok(onde['nota-3'] < 9 && onde['nota-7'] > 14, JSON.stringify(onde));
+});
+
+test('notas: minijogo que nao existe e recusado, e arquivo estragado nao impede o servidor de abrir', async () => {
+  assert.equal(await manda({ quem: A, jogo: 'nao-existe', nota: 0 }), 400);
+  await desce(); const arq = path.join(pasta, 'notas.json');
+  for (const lixo of ['{quebrado', '{}', '[["kart"]]', 'null']) {
+    fs.writeFileSync(arq, lixo); await sobe();
+    assert.deepEqual(await notas(), {}, lixo); assert.equal(await manda({ quem: A, jogo: 'kart', nota: 0 }), 200, lixo); await desce();
+  }
+  await sobe();
 });

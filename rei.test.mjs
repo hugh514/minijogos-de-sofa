@@ -37,3 +37,7 @@ test('rei: usa os minijogos de Cada um por si, e a regra nao vale em outro modo'
   assert.equal(criaPartida(semente(), { n: 4, modo: 'times', regra: 'rei' }).regra, '');
   const p = partida(5); p.duelo = null; assert.equal(p.n, 5);
 });
+
+test('rei: Vale dobro soma com a defesa', () => {
+  const p = partida(); rodada(p, 0); rodada(p, 0, { 0: 'dobro' }); assert.deepEqual(pontos(p), [4, 0, 0]);
+});

@@ -35,22 +35,38 @@ const URL = process.env.URL_JOGO || 'http://localhost:8130', FOTOS = path.join(_
     assert.equal(fora, 0, 'os tres botoes cabem na tela');
   }
   await ana.screenshot({ path: path.join(FOTOS, 'notas-celular.png') }); await bia.screenshot({ path: path.join(FOTOS, 'notas-celular-em-pe.png') });
+  await ana.waitForTimeout(800);
   await ana.locator('#gostou button').nth(0).tap(); await bia.locator('#gostou button').nth(0).tap();
   await tela.waitForFunction(() => window.__p.notas?.['moedas-festa']?.[0] === 2);
   await ana.locator('#gostou').waitFor({ state: 'hidden' });
   console.log('ok o celular pergunta no fim da rodada e a nota chega na TV');
 
-  await acaba('sumo-vidas'); await bia.locator('#gostou button').nth(2).tap();
+  await acaba('sumo-vidas'); await bia.waitForTimeout(800); await bia.locator('#gostou button').nth(2).tap();
   await tela.waitForFunction(() => window.__p.notas?.['sumo-vidas']?.[2] === 1);
   await acaba('moedas-festa'); await tela.waitForTimeout(700);
   assert.equal(await ana.locator('#gostou').isVisible(), false, 'nao pergunta de novo o que ja respondeu');
   console.log('ok nao pergunta duas vezes o mesmo minijogo');
-  // quem ignora a pergunta volta a ter o Torcer, sem precisar responder
-  await acaba('sumo-vidas'); await ana.locator('#gostou').waitFor(); assert.equal(await ana.locator('#torcer').isVisible(), false);
-  await tela.evaluate(() => { window.__congela = setInterval(() => { window.__p.t = Math.min(window.__p.t, 1); }, 50); });
-  await ana.locator('#torcer').waitFor({ timeout: 10000 }); assert.equal(await ana.locator('#gostou').isVisible(), false);
-  await tela.evaluate(() => clearInterval(window.__congela));
-  console.log('ok quem ignora a pergunta volta a poder torcer');
+  // a pergunta divide a tela com Tire onda e Torcer, sem esconder nada
+  await acaba('colina-festa'); await ana.locator('#gostou').waitFor();
+  for (const [f, ids] of [[ana, ['#provoca', '#torcer', '#visual', '#gostou']], [bia, ['#torcer', '#visual', '#gostou']]]) for (const id of ids) {
+    assert.equal(await f.locator(id).isVisible(), true, id);
+    assert.ok(await f.locator(id).evaluate(e => { const r = e.getBoundingClientRect(), t = document.getElementById('topo').getBoundingClientRect(); return r.top >= t.bottom - 2 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; }), id + ' cabe');
+  }
+  await ana.screenshot({ path: path.join(FOTOS, 'notas-junto.png') }); await bia.screenshot({ path: path.join(FOTOS, 'notas-junto-em-pe.png') });
+  // sem rede a resposta nao vale: a pergunta continua
+  await bia.route('**/nota', r => r.abort()); await bia.waitForTimeout(800); await bia.locator('#gostou button').nth(0).tap(); await bia.waitForTimeout(500);
+  assert.equal(await bia.locator('#gostou button.sel').count(), 0); await bia.unroute('**/nota');
+  // da para trocar a resposta logo depois
+  await bia.locator('#gostou button').nth(0).tap(); await bia.locator('#gostou button.sel').waitFor(); await bia.locator('#gostou button').nth(2).tap();
+  await tela.waitForFunction(() => String(window.__p.notas?.['colina-festa']) === '0,0,1');
+  console.log('ok a pergunta convive com os outros botoes, sobrevive a falha de rede e aceita troca');
+  // quem ainda esta martelando o botao quando a rodada acaba nao vota sem querer
+  await tela.waitForFunction(() => window.__p.fase === 'intro', null, { timeout: 8000 });
+  await acaba('lava-festa'); await ana.evaluate(() => { const bs = [...document.querySelectorAll('#gostou button')]; for (const b of bs) b.click(); });
+  await ana.waitForTimeout(400); assert.equal(await tela.evaluate(() => window.__p.notas?.['lava-festa']), undefined);
+  // as respostas sao da pessoa, nao do aparelho
+  assert.ok(await ana.evaluate(() => Object.keys(localStorage).some(k => /^notas-[a-z0-9]{16}$/.test(k)) && !localStorage.getItem('notas')));
+  console.log('ok toque de fim de rodada nao vira voto');
 
   await tela.waitForFunction(() => window.__p.fase === 'intro', null, { timeout: 8000 });
   await tela.evaluate(() => window.__jogo('moedas-festa')); await tela.bringToFront();

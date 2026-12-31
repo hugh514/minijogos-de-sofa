@@ -71,19 +71,19 @@ function guardaCofre(id, perfil) {
 }
 
 // Notas dos minijogos: uma por pessoa e por minijogo (0 amei, 1 legal, 2 nao curti). Para fora so sai a contagem, nunca quem votou.
-const ARQ_NOTAS = path.join(PASTA_DADOS, 'notas.json'), MAX_NOTAS = 60, MAX_JOGOS_NOTA = 400, ID_JOGO = /^[a-z0-9-]{1,40}$/;
+const ARQ_NOTAS = path.join(PASTA_DADOS, 'notas.json'), MAX_NOTAS = 60;
+const JOGOS_NOTA = new Set(fs.readdirSync(path.join(__dirname, 'jogos')).filter(n => /^[a-z0-9-]+\.mjs$/.test(n)).map(n => n.slice(0, -4)));       // so recebe nota minijogo que existe
 const notas = new Map();                        // id do minijogo -> Map(quem -> nota)
 let notasTravadas = false;
 try {
   for (const [jogo, votos] of JSON.parse(fs.readFileSync(ARQ_NOTAS, 'utf8')))
-    if (ID_JOGO.test(jogo)) notas.set(jogo, new Map(votos.filter(([q, n]) => ID_COFRE.test(q) && [0, 1, 2].includes(n))));
+    if (JOGOS_NOTA.has(jogo)) notas.set(jogo, new Map(votos.filter(([q, n]) => ID_COFRE.test(q) && [0, 1, 2].includes(n))));
 } catch (e) {
   if (e.code !== 'ENOENT') { notas.clear(); try { fs.renameSync(ARQ_NOTAS, `${ARQ_NOTAS}.estragado-${Date.now()}`); } catch { notasTravadas = true; } console.error('Nao consegui ler as notas dos minijogos:', e.message); }
 }
 const contaNotas = () => Object.fromEntries([...notas].map(([jogo, v]) => [jogo, [0, 1, 2].map(n => [...v.values()].filter(x => x === n).length)]));
 function guardaNota(m) {
-  if (typeof m?.quem !== 'string' || !ID_COFRE.test(m.quem) || ![0, 1, 2].includes(m.nota) || typeof m.jogo !== 'string' || !ID_JOGO.test(m.jogo)) return false;
-  if (!notas.has(m.jogo) && notas.size >= MAX_JOGOS_NOTA) return false;
+  if (typeof m?.quem !== 'string' || !ID_COFRE.test(m.quem) || ![0, 1, 2].includes(m.nota) || !JOGOS_NOTA.has(m.jogo)) return false;
   const votos = notas.get(m.jogo) ?? new Map();
   if (votos.get(m.quem) === m.nota) return true;
   votos.delete(m.quem); votos.set(m.quem, m.nota); notas.set(m.jogo, votos);

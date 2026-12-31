@@ -131,9 +131,9 @@
   @keyframes mola{0%{transform:scale(.2)}}
   @keyframes respira{50%{transform:translateY(-5px)}}
   #gostou{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:20px;font-weight:700} #gostou[hidden]{display:none}
-  #gostou div{display:flex;gap:10px} #espera.pergunta #esperaTx,#espera.pergunta .fila,#espera.pergunta #nomeIni,body.pergunta #provoca{display:none}
-  #gostou button{width:104px;min-height:88px;padding:8px 4px;border:0;border-radius:16px;background:var(--creme);color:#4a1426;font:inherit;font-size:17px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;outline:2px dashed #8a294266;outline-offset:-6px;box-shadow:0 5px 0 #b59a6a}
-  #gostou svg{width:42px;height:42px;fill:var(--cn);stroke:#4a1426;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
+  #gostou div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px} #espera.pergunta #esperaTx,#espera.pergunta #nomeIni{display:none} #espera.pergunta{gap:16px} #espera.pergunta #torcer,#espera.pergunta #visual{min-height:52px;padding:6px 20px;font-size:20px}
+  #gostou button{min-height:52px;padding:4px 14px 4px 10px;border:0;border-radius:16px;background:var(--creme);color:#4a1426;font:inherit;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;outline:2px dashed #8a294266;outline-offset:-6px;box-shadow:0 5px 0 #b59a6a}
+  #gostou svg{width:28px;height:28px;flex:none;fill:var(--cn);stroke:#4a1426;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
   #gostou button:active,#gostou button.sel{transform:translateY(4px);box-shadow:0 1px 0 #b59a6a,0 0 0 4px var(--cn)}
   #espera .fila{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
   #nomeIni{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:18px;font-weight:800}
@@ -1369,22 +1369,29 @@ function quadro(agora) {
 // ---------- o que a tela do PC manda: modo do controle, rotulos, texto secreto, opcoes, premio ----------
 let jogando = false, versao = null, vibra, vibN = null, vibBase = false;
 // Nota do minijogo que acabou: pergunta uma vez por minijogo (a resposta fica neste celular) e o PC guarda uma nota por pessoa.
-let gostouId = '', gostouFim = 0, gostouVisto = '', gostouPula = 0;       // sem resposta em 8 s a pergunta sai e o Torcer volta
-const notasMinhas = (() => { try { const n = JSON.parse(localStorage.getItem('notas')); return Array.isArray(n) ? n.slice(-300) : []; } catch { return []; } })();
+// Divide a tela com Tire onda e Torcer. So conta toque dado 0,7 s depois de aparecer (quem ainda martela o botao da rodada nao vota sem querer) e a resposta pode ser trocada por 4 s.
+let gostouId = '', gostouEm = 0, gostouFim = 0;
+const chaveNotas = () => 'notas-' + perfil.id;       // da pessoa, nao do aparelho
+const notasMinhas = () => { try { const n = JSON.parse(localStorage.getItem(chaveNotas())); return Array.isArray(n) ? n.slice(-300) : []; } catch { return []; } };
+const pintaGostou = () => { $('gostou').hidden = !gostouId; $('espera').classList.toggle('pergunta', !!gostouId); };
 function mostraGostou(g) {
   const id = typeof g?.id === 'string' && /^[a-z0-9-]{1,40}$/.test(g.id) ? g.id : '';
-  if (gostouFim) return;       // respondeu agora: deixa a escolha aparecer um instante
-  if (id !== gostouVisto) { gostouVisto = id; clearTimeout(gostouPula); gostouPula = id ? setTimeout(() => { gostouPula = 0; mostraGostou(g); }, 8000) : 0; }
-  gostouId = id && gostouPula && !notasMinhas.includes(id) ? id : '';
-  $('gostou').hidden = !gostouId; $('espera').classList.toggle('pergunta', !!gostouId); document.body.classList.toggle('pergunta', !!gostouId && modo === 'espera');
-  if (gostouId) $('gostouNome').textContent = textoSeguro(g.nome, 40);
+  if (id === gostouId || (id && notasMinhas().includes(id))) return;
+  clearTimeout(gostouFim); gostouId = id; gostouEm = performance.now();
+  for (const b of document.querySelectorAll('#gostou button')) b.classList.remove('sel');
+  if (id) $('gostouNome').textContent = textoSeguro(g.nome, 40);
+  pintaGostou();
 }
-for (const bt of document.querySelectorAll('#gostou button')) bt.addEventListener('click', () => {
-  if (!gostouId || gostouFim) return;
-  const jogo = gostouId; notasMinhas.push(jogo); treme(30); bt.classList.add('sel');
-  fetch('/nota', { method: 'POST', body: JSON.stringify({ quem: perfil.id, jogo, nota: +bt.dataset.n }) })
-    .then(r => { if (r.ok) { try { localStorage.setItem('notas', JSON.stringify(notasMinhas.slice(-300))); } catch {} } }).catch(() => {});
-  gostouFim = setTimeout(() => { gostouFim = 0; bt.classList.remove('sel'); mostraGostou({ id: gostouVisto }); }, 700);
+for (const bt of document.querySelectorAll('#gostou button')) bt.addEventListener('click', async () => {
+  const jogo = gostouId;
+  if (!jogo || performance.now() - gostouEm < 700) return;
+  treme(30);
+  const ok = await fetch('/nota', { method: 'POST', body: JSON.stringify({ quem: perfil.id, jogo, nota: +bt.dataset.n }) }).then(r => r.ok, () => false);
+  if (!ok) return treme([30, 60, 30]);       // sem rede: a pergunta continua
+  try { localStorage.setItem(chaveNotas(), JSON.stringify([...new Set([...notasMinhas(), jogo])])); } catch {}
+  if (jogo !== gostouId) return;
+  for (const b of document.querySelectorAll('#gostou button')) b.classList.toggle('sel', b === bt);
+  clearTimeout(gostouFim); gostouFim = setTimeout(() => { gostouId = ''; pintaGostou(); }, 4000);
 });
 // Versao nova no ar: fora da partida o celular avisa e se atualiza sozinho; na partida o aviso fica no topo e espera o toque (ou o menu).
 let versaoNova = false, naPartida = false, atualizaEm = 0;

@@ -36,6 +36,7 @@ const URL = process.env.URL_JOGO || 'http://localhost:8130', FOTOS = path.join(_
   await tela.waitForTimeout(600); await tela.screenshot({ path: path.join(FOTOS, 'rei-espera.png') });
   await ana.locator('#menuGo:enabled').tap(); await tela.waitForFunction(() => window.__sala().iniciou);
   assert.deepEqual(await tela.evaluate(() => { const { modo, regra, n, rei } = window.__p; return [modo, regra, n, rei]; }), ['vs', 'rei', 3, -1]);
+  await tela.evaluate(() => { window.__p.modificadores = false; });
   console.log('ok o anfitriao escolhe Rei do sofa e a partida comeca sem rei');
 
   const vence = async quem => {
@@ -60,7 +61,12 @@ const URL = process.env.URL_JOGO || 'http://localhost:8130', FOTOS = path.join(_
   await tela.screenshot({ path: path.join(FOTOS, 'rei-arena.png') });
   console.log('ok a coroa acompanha o rei na arena');
   await vence(0); await tela.waitForTimeout(400); assert.equal(await tela.evaluate(() => window.__p.rei), 0);
-  await tela.evaluate(() => { window.__p.jogadores[0].pontos = 7; }); await vence(0);
+  // rei a 2 pontos do alvo: a defesa fecha a partida, e a TV avisa
+  await tela.evaluate(() => { window.__p.jogadores[0].pontos = 6; });
+  await tela.waitForFunction(() => window.__p.fase === 'intro', null, { timeout: 8000 });
+  await tela.waitForFunction(() => /Ana está a uma vitória do título/i.test(document.getElementById('msg').innerText), null, { timeout: 5000 });
+  assert.equal(await tela.locator('#placar .cartao.quase').getAttribute('data-i'), '0');
+  await vence(0);
   assert.deepEqual(await tela.evaluate(() => [window.__p.fase, window.__p.campeoes, window.__p.alvo]), ['fim', [0], 8]);
   assert.deepEqual(erros, []); console.log('TUDO OK'); await browser.close(); process.exit(0);
 })().catch(e => { console.log('FALHOU:', e.message, '\n', erros); process.exit(1); });
