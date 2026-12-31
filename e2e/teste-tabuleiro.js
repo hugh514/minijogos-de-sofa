@@ -60,12 +60,16 @@ const URL = process.env.URL_JOGO || 'http://localhost:8130', FOTOS = path.join(_
   assert.match(tx, /mola/i); assert.match(tx, /furou/i); assert.match(tx, /ímã/i);
   await fase('intro'); console.log('ok casas especiais');
 
+  await vence(-1, [13, 10, 2, 2]); await tela.evaluate(() => { const v = [0, 0, 0, 0], p = window.__p, r = p.rng; p.rng = () => v.length ? v.shift() : r(); });       // mola e ima na mesma jogada
+  await fase('tabuleiro', 'efeito'); assert.match(await tela.locator('.tabu').innerText(), /mola, mas o ímã puxou/i); await fase('intro');
+
   await vence(0, [2, 2, 2, 2]); await fase('tabuleiro', 'dado'); const pulo = await tela.evaluate(() => window.__p.tab.lances.map(l => l.para));
   await ana.locator('#pausar').tap(); await ana.locator('#pausaPula').tap(); await fase('intro');
   assert.deepEqual(await tela.evaluate(() => window.__p.jogadores.map(j => j.pontos)), pulo); console.log('ok pular na pausa leva todos a casa final');
 
   await vence(2, [23, 23, 22, 9]); await tela.waitForTimeout(100);
   await fase('fim'); await tela.waitForTimeout(700); await foto(tela, 'chegou'); assert.match(await tela.locator('.tabu').innerText(), /Caio chegou no sofá/i);
+  assert.doesNotMatch(await fones[3].locator('#texto, #esperaMsg').allInnerTexts().then(t => t.join(' ')), /Faltam/);
   assert.deepEqual(await tela.evaluate(() => [window.__p.campeoes, window.__p.jogadores.map(j => j.pontos > 22)]), [[2], [true, true, true, false]]);
   await tela.waitForSelector('#fim.on'); await tela.waitForTimeout(900); await foto(tela, 'podio'); assert.match(await tela.locator('#fim').innerText(), /Caio/i);
   await fones[2].waitForFunction(() => { const q = Object.keys(localStorage).filter(k => /^perfil/.test(k)).map(k => JSON.parse(localStorage.getItem(k))); return q.some(x => x.est?.partidas === 1 && x.est.seq === 1 && x.moedas >= 43); }, null, { timeout: 5000 });       // 3 + 3 + 10 + 30: o titulo soma sem quebrar a sequencia

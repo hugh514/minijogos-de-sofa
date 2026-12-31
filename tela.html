@@ -2497,6 +2497,7 @@ function fraseTab(i) {
   if (etapa === 'dado' && !parou[i]) return i === grande ? 'dado grande' : 'dado pequeno';
   if (etapa !== 'efeito' && p.fase !== 'fim') return `tirou ${l.dado}${l.bonus ? ` e mais ${l.bonus}` : ''}`;
   if (l.para >= CASAS) return 'chegou no sofá!';
+  if (l.efeito && l.puxado) return { mola: 'mola, mas o ímã puxou', furo: 'furo e ímã, volta 4', embalo: 'embalo, e o ímã puxou' }[l.efeito] ?? 'ímã, volta 2';
   if (l.efeito === 'mola') return 'mola, mais 2';
   if (l.efeito === 'furo') return 'furou, volta 2';
   if (l.puxado) return 'ímã, volta 2';
@@ -2512,7 +2513,7 @@ function painelTab() {
 function celularNoTab(i) {
   const { etapa, parou, grande, lances } = p.tab, frase = fraseTab(i);
   if (p.fase === 'tabuleiro' && etapa === 'dado' && !parou[i]) return { modo: 'botao', a: 'Parar o dado', texto: i === grande ? 'Você venceu: dado grande, de 3 a 6' : 'Dado pequeno, de 1 a 3', opcoes: undefined };
-  return { modo: 'espera', texto: frase[0].toUpperCase() + frase.slice(1) + (etapa !== 'dado' && lances[i].para < CASAS - 1 && etapa !== 'anda' ? `. Faltam ${CASAS - lances[i].para}` : ''), opcoes: undefined };
+  return { modo: 'espera', texto: frase[0].toUpperCase() + frase.slice(1) + (etapa === 'efeito' && p.fase !== 'fim' && lances[i].para < CASAS - 1 ? `. Faltam ${CASAS - lances[i].para}` : ''), opcoes: undefined };
 }
 window.__tab = () => ({ no: noTabuleiro(), visivel: !!mesa?.visible, bonecos: todos().map(i => atores[i].position.toArray().map(v => +v.toFixed(2))) });
 const v3 = new THREE.Vector3(), v4 = new THREE.Vector3();
