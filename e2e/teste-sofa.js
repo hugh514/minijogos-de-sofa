@@ -27,6 +27,33 @@ const erros = [];
     const olha = () => { window.__atores.forEach((a, i) => { if (a.userData.cai > 0) { window.__caiu++; if (window.__pets[i].visible) window.__petSozinho++; } }); requestAnimationFrame(olha); };
     olha();
   });
+  // menor folga ao longo de um aceno inteiro (0,9 s), com cada pet em todos os lugares e um chapeu diferente por vez: mao contra chapeu, mao contra pet e pet contra corpo
+  const folgas = async (onde, lugares) => {
+    for (let k = 1; k <= 8; k++) {
+      const chapeu = [18, 8, 12, 16, 18, 4, 9, 18][k - 1];
+      const r = await tela.evaluate(async ({ k, chapeu, lugares }) => {
+        for (const j of lugares) window.__veste({ j, nome: 'T' + j, cor: j, chapeu, pet: k, rastro: 0 });
+        await new Promise(ok => setTimeout(ok, 350));
+        const pior = { maoChapeu: 9, maoPet: 9, petCorpo: 9 }, fim = performance.now() + 950;
+        const V = window.__atores[0].position.constructor, v = new V(), mao = new V();
+        const perto = (g, alvo) => { let m = 9; g.traverse(o => { if (!o.isMesh || !o.visible) return; const q = o.geometry.attributes.position; for (let n = 0; n < q.count; n++) m = Math.min(m, v.fromBufferAttribute(q, n).applyMatrix4(o.matrixWorld).distanceTo(alvo)); }); return m; };
+        const vis = lugares.map(j => window.__atores[j - 1]).filter(a => a.visible);
+        while (performance.now() < fim) {
+          for (const a of vis) {
+            const i = window.__atores.indexOf(a), g = window.__pets[i], u = a.userData; a.updateWorldMatrix(true, true); g.updateWorldMatrix(true, true);
+            for (const m of u.maos) { m.getWorldPosition(mao); const raio = 0.17 * a.scale.x;
+              pior.maoChapeu = Math.min(pior.maoChapeu, perto(u.chapeu, mao) - raio); if (g.visible) pior.maoPet = Math.min(pior.maoPet, perto(g, mao) - raio); }
+            if (g.visible) g.traverse(o => { if (!o.isMesh || !o.visible) return; const q = o.geometry.attributes.position; for (let n = 0; n < q.count; n += 2) pior.petCorpo = Math.min(pior.petCorpo, u.casca.worldToLocal(v.fromBufferAttribute(q, n).applyMatrix4(o.matrixWorld)).length() - 0.74); });
+          }
+          await new Promise(ok => requestAnimationFrame(ok));
+        }
+        return { ...pior, medidos: vis.length, palco: window.__atores[0].parent.visible };
+      }, { k, chapeu, lugares });
+      if (process.env.MEDE) { console.log(onde, 'pet', k, 'chapeu', chapeu, JSON.stringify(r)); continue; }
+      assert.ok(r.medidos > 0 && r.palco, onde + ': bonecos em cena durante a medicao');
+      for (const e of ['maoChapeu', 'maoPet', 'petCorpo']) assert.ok(r[e] > 0, `${onde}, pet ${k}, chapeu ${chapeu}: ${e} ${r[e].toFixed(2)}`);
+    }
+  };
   const fones = [];
   const conecta = async i => {
     const ctx = await browser.newContext({ viewport: { width: 760, height: 360 }, hasTouch: true, isMobile: true });
@@ -59,8 +86,6 @@ const erros = [];
     const dentro = (pet, casca) => { let n = 0; pet.traverse(m => { if (!m.isMesh || !m.visible) return; const p = m.geometry.attributes.position, v = m.position.clone();
       for (let k = 0; k < p.count; k++) if (casca.worldToLocal(v.fromBufferAttribute(p, k).applyMatrix4(m.matrixWorld)).length() < 0.74) n++; }); return n; };
     return { dentro: window.__pets.map(g => window.__atores.map(a => dentro(g, a.userData.casca))), pets: window.__pets.map(caixa), petsVisiveis: window.__pets.map(g => g.visible),
-      noChapeu: window.__atores.map(a => { let perto = 9; const mao = new (a.position.constructor)(), v = mao.clone();       // folga entre a mao e a peca de chapeu mais perto
-        a.userData.maos.forEach(m => { m.getWorldPosition(mao); a.userData.chapeu.traverse(o => { if (!o.isMesh) return; const q = o.geometry.attributes.position; for (let k = 0; k < q.count; k++) perto = Math.min(perto, v.fromBufferAttribute(q, k).applyMatrix4(o.matrixWorld).distanceTo(mao)); }); }); return perto - 0.17 * a.scale.x; }),
       maos: window.__atores.map(a => a.userData.maos.map(m => m.position.toArray())), sozinho: window.__petSozinho, caiu: window.__caiu };
   });
   const FOLGA = 0.06;       // tecido encostando de leve pode
@@ -72,8 +97,8 @@ const erros = [];
   assert.deepEqual(r.dentro, Array(5).fill(Array(5).fill(0)), 'vertices de pet (linha) dentro de boneco (coluna)');
   console.log('ok pets nao atravessam ninguem');
   r.maos.flat().forEach(([x, y]) => { assert.ok(Math.abs(x) >= 0.8, 'mao do lado do corpo, nao em cima'); assert.ok(y <= 0.6, 'mao abaixo do chapeu'); });
-  r.noChapeu.forEach((f, i) => assert.ok(f > 0, `mao do lugar ${i + 1} dentro do chapeu (${f.toFixed(2)})`));
   console.log('ok maos ficam ao lado do corpo');
+  await folgas('sofa', [1, 2, 3, 4, 5]);
   assert.ok(r.caiu > 0, 'o teste viu a queda'); assert.equal(r.sozinho, 0, 'pet espera o dono cair');
   console.log('ok o pet chega junto com o dono');
   await tela.screenshot({ path: path.join(FOTOS, 'sofa.png') });
@@ -82,6 +107,14 @@ const erros = [];
   // celular cai no meio da partida, a tela volta ao menu e ele reconecta: o pet aparece ao lado do dono, sem vir deslizando da arena
   await tela.keyboard.press('Enter');
   await tela.waitForFunction(() => window.__sala().iniciou);
+  await tela.evaluate(() => { const p = window.__p; p.jogadores.forEach((j, i) => { j.pontos = i ? 2 : p.alvo; }); Object.assign(p, { fase: 'fim', vencedor: 0, campeao: 0, campeoes: [0, 2, 4], t: 0 }); });
+  await tela.waitForFunction(() => window.__atores[0].parent.visible, null, { timeout: 15000 });       // o corte da arena para o podio
+  await tela.waitForTimeout(1500);
+  await tela.screenshot({ path: path.join(FOTOS, 'podio.png') });
+  await folgas('podio', [1, 2, 3, 4, 5]);
+  console.log('ok aceno e comemoracao: mao livre de chapeu e de pet');
+  await tela.evaluate(() => window.__veste({ j: 2, nome: 'T2', cor: 2, chapeu: 8, pet: 2, rastro: 0 }));       // o mesmo pet de quem vai voltar: pet trocado nasceria novo e esconderia o defeito
+  await tela.waitForTimeout(400);
   await fones[1].context().close();
   await tela.waitForTimeout(3500);
   await tela.keyboard.press('v');
