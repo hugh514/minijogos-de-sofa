@@ -868,6 +868,16 @@ function ordena(lista, anteriores) {
   return saida;
 }
 
+// Notas da casa (p.notas: id -> [amei, legal, nao curti], a tela le do servidor): amado sai antes no baralho, quem ninguem curtiu sai depois. Nenhum some.
+export function pesoDaNota(n) {
+  if (!Array.isArray(n) || n.length !== 3 || !n.every(v => Number.isInteger(v) && v >= 0)) return 1;
+  const total = n[0] + n[1] + n[2];
+  return total ? 4 ** ((n[0] - n[2]) / (total + 1)) : 1;       // de 0,25 a 4; com um voto so puxa a metade
+}
+function embaralhaPorNota(p, lista, rng) {
+  if (!p.notas || !lista.some(x => pesoDaNota(p.notas[x.id]) !== 1)) return embaralha(lista, rng);
+  return lista.map(x => [rng() ** (1 / pesoDaNota(p.notas[x.id])), x]).sort((a, b) => b[0] - a[0]).map(([, x]) => x);
+}
 function geradorDe(texto) {
   let a = 0;
   for (const c of texto) a = (Math.imul(a, 31) + c.charCodeAt(0)) | 0;
@@ -896,7 +906,7 @@ function baralho(p, lista, k = Math.min(lista.length - 1, Math.max(Math.min(4, l
   const antes = ultimosJogos(p, 2), tentativas = Math.max(2, Math.min(30, Math.floor(240 / lista.length)));
   let melhor = null, menos = Infinity, rng = p.rng;
   for (let tentativa = 0; tentativa < tentativas && menos > 0; tentativa++) {       // a ordem de genero e modo e gulosa: se travar, sorteia de novo
-    const sorteada = embaralha(lista, rng);
+    const sorteada = embaralhaPorNota(p, lista, rng);
     if (!tentativa) rng = geradorDe(sorteada.map(x => x.id).join());       // as outras tentativas nao gastam o p.rng: o resto da rodada sorteia igual a antes
     const ordem = ordena(sorteada.filter(x => !fim.includes(x)), antes);
     const defeitos = defeitosDe([...ordem, ...fim], antes);
@@ -1111,6 +1121,7 @@ export function reinicia(p) {
   esquece(p); p.noitesVistas = [];
   p.noites = { jogadas: 0, vencidas: 0 }; p.duelos = 0; p.modsVistos = {}; p.alvo = alvoDe(p);
   recicla(p);
+  if (p.notas && Object.keys(p.notas).length) p.fila = [];       // com notas, cada partida monta o baralho de novo: os amados voltam mais cedo (o historico ainda segura os recentes)
   proximaRodada(p);
 }
 

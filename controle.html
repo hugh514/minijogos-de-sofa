@@ -128,6 +128,11 @@
   #esperaTx .visto .ic{width:28px;height:28px;stroke-width:3}
   @keyframes mola{0%{transform:scale(.2)}}
   @keyframes respira{50%{transform:translateY(-5px)}}
+  #gostou{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:20px;font-weight:700} #gostou[hidden]{display:none}
+  #gostou div{display:flex;gap:10px} #espera.pergunta #esperaTx,#espera.pergunta .fila,#espera.pergunta #nomeIni,body.pergunta #provoca{display:none}
+  #gostou button{width:104px;min-height:88px;padding:8px 4px;border:0;border-radius:16px;background:var(--creme);color:#4a1426;font:inherit;font-size:17px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;outline:2px dashed #8a294266;outline-offset:-6px;box-shadow:0 5px 0 #b59a6a}
+  #gostou svg{width:42px;height:42px;fill:var(--cn);stroke:#4a1426;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
+  #gostou button:active,#gostou button.sel{transform:translateY(4px);box-shadow:0 1px 0 #b59a6a,0 0 0 4px var(--cn)}
   #espera .fila{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
   #nomeIni{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:18px;font-weight:800}
   #nomeIni[hidden]{display:none}
@@ -440,6 +445,10 @@
   </div>
   <div class="area" id="espera"><div id="esperaTx"><i class="carinha"></i><span class="visto"><svg class="ic"><use href="#i-check"/></svg></span><span id="esperaMsg">De olho na TV</span></div>
     <div id="nomeIni" hidden><span>Como te chamam?</span><input id="nomeNovo" maxlength="10" placeholder="Seu nome" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button id="bora">Bora</button><button id="depois" class="leve">Depois eu ponho</button></div>
+    <div id="gostou" hidden><span>Gostou de <b id="gostouNome"></b>?</span><div>
+      <button data-n="0" style="--cn:#f0458f"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/></svg>Amei</button>
+      <button data-n="1" style="--cn:#e9a82b"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.700 2.400 2.400 4 2.400s3-.7 4-2.400M9 9.500h.01M15 9.500h.01"/></svg>Legal</button>
+      <button data-n="2" style="--cn:#8fb8b2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.500 15.500h7M9 9.500h.01M15 9.500h.01"/></svg>Não curti</button></div></div>
     <div class="fila"><button id="torcer">Torcer</button><button id="visual">Mexer no visual</button></div></div>
 </div>
 <div id="pausaCel" hidden>
@@ -1355,6 +1364,23 @@ function quadro(agora) {
 
 // ---------- o que a tela do PC manda: modo do controle, rotulos, texto secreto, opcoes, premio ----------
 let jogando = false, versao = null, vibra, vibN = null, vibBase = false;
+// Nota do minijogo que acabou: pergunta uma vez por minijogo (a resposta fica neste celular) e o PC guarda uma nota por pessoa.
+let gostouId = '', gostouFim = 0;
+const notasMinhas = (() => { try { const n = JSON.parse(localStorage.getItem('notas')); return Array.isArray(n) ? n.slice(-300) : []; } catch { return []; } })();
+function mostraGostou(g) {
+  const id = typeof g?.id === 'string' && /^[a-z0-9-]{1,40}$/.test(g.id) ? g.id : '';
+  if (gostouFim) return;       // respondeu agora: deixa a escolha aparecer um instante
+  gostouId = id && !notasMinhas.includes(id) ? id : '';
+  $('gostou').hidden = !gostouId; $('espera').classList.toggle('pergunta', !!gostouId); document.body.classList.toggle('pergunta', !!gostouId && modo === 'espera');
+  if (gostouId) $('gostouNome').textContent = textoSeguro(g.nome, 40);
+}
+for (const bt of document.querySelectorAll('#gostou button')) bt.addEventListener('click', () => {
+  if (!gostouId || gostouFim) return;
+  const jogo = gostouId; notasMinhas.push(jogo); treme(30); bt.classList.add('sel');
+  fetch('/nota', { method: 'POST', body: JSON.stringify({ quem: perfil.id, jogo, nota: +bt.dataset.n }) })
+    .then(r => { if (r.ok) { try { localStorage.setItem('notas', JSON.stringify(notasMinhas.slice(-300))); } catch {} } }).catch(() => {});
+  gostouFim = setTimeout(() => { gostouFim = 0; bt.classList.remove('sel'); mostraGostou(null); }, 700);
+});
 // Versao nova no ar: fora da partida o celular avisa e se atualiza sozinho; na partida o aviso fica no topo e espera o toque (ou o menu).
 let versaoNova = false, naPartida = false, atualizaEm = 0;
 function recarrega() { try { sessionStorage.setItem('atualizou', '1'); } catch {} location.reload(); }
@@ -1397,6 +1423,7 @@ function aplica(s) {
   $('espera').classList.toggle('pronto', s.pronto === true);
   $('esperaMsg').textContent = s.pronto === true ? 'Entendido. De olho na TV' : 'De olho na TV';
   $('nomeIni').hidden = !pedeNome || modo !== 'espera';
+  mostraGostou(s.gostou);
   mostraPausa(s.pausa && typeof s.pausa === 'object' ? s.pausa : null);
   const cartas = Array.isArray(s.cartas) ? s.cartas : null;      // opcoes que sao cartas de poder: nome, dica e cor
   const coresOp = Array.isArray(s.coresOp) ? s.coresOp : null, linha = s.linha === true;

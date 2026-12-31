@@ -114,6 +114,12 @@
   .fone .dedo{width:3em;height:3em;border-radius:50%;background:#fff;box-shadow:0 0 0 .9em #ffffff40;animation:mexe 2s ease-in-out infinite}
   .fone .opc{flex:1;height:100%;border-radius:.6em;background:#ffc531;color:#1a1400;padding:0 .2em}
   .fone .txt{font-size:1em;opacity:.8}
+  #msg .mod.tit,#msg .mod small{-webkit-text-stroke:0;text-shadow:none}       /* letra escura em selo amarelo: o contorno preto virava borrao */
+  /* o mesmo desenho do celular: parede verde, joystick de tecido com carinha, botoes costurados */
+  .fone{background:#174c45;border-color:#f6e7c8} .fone .joy{background:#0e3732;outline:.1em dashed #f6e7c866;outline-offset:-.35em}
+  .fone .joy::after{background:radial-gradient(circle at 34% 40%,#1a0b17 0 .22em,#fff .24em .42em,#0000 .45em),radial-gradient(circle at 66% 40%,#1a0b17 0 .22em,#fff .24em .42em,#0000 .45em),#d9502f}
+  .fone .ba,.fone .bb,.fone .bg,.ctl .ic.a{background:#d9502f} .fone .bb,.ctl .ic.b{background:#f6e7c8;color:#4a1426} .fone .ba,.fone .bb{outline:.12em dashed currentColor;outline-offset:-.6em}
+  .fone .opc{background:#f6e7c8;color:#4a1426} .ctl .ic.joy{background:radial-gradient(circle,#d9502f 0 38%,#0000 42%),#0e3732}
   @keyframes mexe{0%,100%{transform:translate(-1.2em,0)}25%{transform:translate(0,-1em)}50%{transform:translate(1.2em,0)}75%{transform:translate(0,1em)}}
   @keyframes aperta{0%,60%,100%{transform:none;filter:none}75%{transform:scale(.86);filter:brightness(1.5)}}
   /* modificador: carimbo torto no canto do cartao */
@@ -244,24 +250,25 @@
   #engrenagem:hover{transform:rotate(60deg);opacity:1}
   #engrenagem svg{display:block;width:100%;height:100%}
   #ajustes{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:#160914c9;backdrop-filter:blur(6px);font-size:clamp(11px,1.15vw,24px)}
-  #ajustes h4{margin:.9em 0 .2em;font-size:1.05em;font-weight:800;color:#d3adcc}
-  #ajustes details{margin-top:.8em;border-radius:.7em;background:#ffffff0d;padding:.35em .8em}
+  #ajustes h4{margin:.9em 0 .2em;font-size:1.05em;font-weight:800;color:#8a2942}
+  #ajustes details{margin-top:.6em;border-radius:.7em;background:#4a142612;padding:.35em .8em}
   #ajustes summary{cursor:pointer;font-weight:800;font-size:1em}
+  #ajRank ol{margin:.5em 0 .3em;padding-left:1.8em;max-height:13em;overflow:auto;font-size:.95em;line-height:1.55} #ajRank em{font-style:normal;opacity:.75;margin-left:.5em}
   #ajustes details p{margin:.5em 0 .3em;font-size:.95em;line-height:1.5}
   #ajErros{margin:.4em 0;font:12px/1.4 Consolas,monospace;color:#ffb0b0;white-space:pre-wrap;max-height:8em;overflow:auto}
   #ajustes button.confirma{background:#ffd84d;color:#1a1400}
-  #ajustes .cx{width:min(32em,92vw);max-height:92vh;overflow:auto;box-sizing:border-box;padding:1.1em 1.5em 1.3em;border-radius:1.3em;background:linear-gradient(180deg,#441c3c,#1f0c1b);border:.15em solid #ffffff38;box-shadow:0 .45em 0 #0008,0 1em 3em #000a;animation:surge .3s cubic-bezier(.2,1.4,.4,1)}
-  #ajustes h3{margin:0 0 .6em;font-size:2em;color:#ffe14a;text-align:center}
-  #ajustes label{display:flex;align-items:center;justify-content:space-between;gap:1em;margin:.7em 0;font-weight:800;font-size:1.1em}
-  #ajustes input[type=range]{flex:1;max-width:14em;height:1.6em;accent-color:#ffd84d;cursor:pointer}
+  #ajustes .cx{width:min(32em,92vw);max-height:92vh;overflow:auto;box-sizing:border-box;padding:1.1em 1.5em 1.3em;border-radius:1.3em;background:#f6e7c8;color:#4a1426;outline:.13em dashed #8a294266;outline-offset:-.55em;box-shadow:0 .45em 0 #b59a6a,0 1em 3em #000a;animation:surge .3s cubic-bezier(.2,1.4,.4,1)}
+  #ajustes h3{margin:0 0 .6em;font-size:2em;color:#8a2942;text-align:center;-webkit-text-stroke:0;text-shadow:none}
+  #ajustes label{display:flex;align-items:center;justify-content:space-between;gap:1em;margin:.45em 0;font-weight:800;font-size:1.1em}
+  #ajustes input[type=range]{flex:1;max-width:14em;height:1.6em;accent-color:#d9502f;cursor:pointer}
   #ajustes .bts{display:grid;grid-template-columns:1fr 1fr;gap:.6em;margin-top:1em}
-  #ajustes button{font:inherit;font-weight:900;font-size:1em;padding:.6em .8em;border:0;border-radius:.7em;background:#662b5b;color:#fff;cursor:pointer;box-shadow:0 .2em 0 #0007}
+  #ajustes button{font:inherit;font-weight:900;font-size:1em;padding:.6em .8em;border:0;border-radius:.7em;background:#1c5a50;color:#fff;cursor:pointer;box-shadow:0 .2em 0 #0e3732}
   #ajustes button:hover{filter:brightness(1.25)}
   #ajustes button kbd{font:inherit;opacity:.6;margin-left:.4em}
   #ajustes button.liga{background:#22a06b;min-width:8em}
-  #ajustes button.desl{background:#805a79;min-width:8em}
-  #ajustes button.perigo{background:#a0323a}
-  #ajustes button.fecha{grid-column:1/-1;width:100%;margin-top:1em;background:#5fe08a;color:#06210f}
+  #ajustes button.desl{background:#7d6a5a;min-width:8em}
+  #ajustes button.perigo{background:#a83a3a;box-shadow:0 .2em 0 #5f1c22}
+  #ajustes button.fecha{grid-column:1/-1;width:100%;margin-top:.8em;background:#e9a82b;color:#3a1a06;box-shadow:0 .2em 0 #8a5a08;position:sticky;bottom:0}
   /* ---------- cartas de poder, itens, anuncios, torcida ---------- */
   .extras{position:absolute;top:calc(100% + .5em);left:.4em;display:flex;flex-wrap:wrap;gap:.4em;transform:skewX(5deg);max-width:24em}
   .dir .extras{left:auto;right:.4em;justify-content:flex-end;transform:skewX(-5deg)}
@@ -356,6 +363,7 @@
     <p><kbd>WASD</kbd> anda, <kbd>F</kbd> empurra, <kbd>G</kbd> pula (lugar 1). <kbd>Setas</kbd>, <kbd>L</kbd> e <kbd>K</kbd> (lugar 2).<br>
     <kbd>P</kbd> dá um tempo, <kbd>N</kbd> pula, <kbd>M</kbd> música, <kbd>B</kbd> robô de treino, <kbd>O</kbd> ajustes, <kbd>T</kbd> tela cheia, <kbd>R</kbd> recomeça, <kbd>V</kbd> menu, <kbd>Enter</kbd> começa</p>
   </details>
+  <details id="ajRank"><summary>Ranking dos minijogos</summary><ol></ol></details>
   <details id="ajTec"><summary>Detalhes técnicos</summary><pre id="ajErros"></pre></details>
   <button id="ajFecha" class="fecha">Voltar ao jogo<kbd>O</kbd></button>
 </div></div>
@@ -382,7 +390,7 @@
 import * as THREE from '/three/three.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as clonaModelo } from 'three/addons/utils/SkeletonUtils.js';
-import { cartaLiberada, vista, timeNaRodada, criaPartida, configura, passo, entrada, reinicia, registra, pulaPara, descarta as tiraDaRotacao, tempoIntro, aguardando, moedasDaRodada, venceu, timeDe, ehCoop, elegiveis, jogavel, comMinimo, NOITES_COOP, CARTAS, JOGOS, RAIO, ITENS, itemLiberado } from '/logica.mjs';
+import { cartaLiberada, pesoDaNota, vista, timeNaRodada, criaPartida, configura, passo, entrada, reinicia, registra, pulaPara, descarta as tiraDaRotacao, tempoIntro, aguardando, moedasDaRodada, venceu, timeDe, ehCoop, elegiveis, jogavel, comMinimo, NOITES_COOP, CARTAS, JOGOS, RAIO, ITENS, itemLiberado } from '/logica.mjs';
 import { COR, ASSENTOS, chaoDaSala, geoAlmofada, geoVivo, luzAmbiente, objetosDoTapete, sala as montaSala, sofa as montaSofa, sombraContato, texturaTecido } from '/sala.mjs';
 
 const $ = id => document.getElementById(id);
@@ -1660,6 +1668,17 @@ function pulaOuRecomeca() {       // no podio a partida ja acabou: pular vira re
 }
 
 
+// Notas dos minijogos (amei, legal, nao curti), dadas pelo celular no fim da rodada: puxam o sorteio (p.notas) e fazem o ranking.
+let ultimoJogado = null;
+function recebeNotas(n) {
+  p.notas = n;
+  const lista = JOGOS.filter(j => Array.isArray(n[j.id])).sort((a, b) => pesoDaNota(n[b.id]) - pesoDaNota(n[a.id]) || n[b.id][0] - n[a.id][0]);
+  $('ajRank').querySelector('ol').innerHTML = lista.map(j => { const [a, l, c] = n[j.id]; return `<li>${limpa(j.nome)}<em>${[a && a + ' amei', l && l + ' legal', c && c + ' não curti'].filter(Boolean).join(', ')}</em></li>`; }).join('') || 'Ninguém deu nota ainda. A pergunta aparece no celular no fim de cada rodada.';
+}
+function quantosAmam(id) { const a = p.notas?.[id]?.[0]; return Number.isInteger(a) && a > 0 ? (a === 1 ? ' 1 pessoa ama este' : ` ${a} pessoas amam este`) : ''; }
+const buscaNotas = () => fetch('/notas').then(r => r.json()).then(recebeNotas).catch(() => {});
+buscaNotas(); $('ajRank').addEventListener('toggle', buscaNotas);       // de novo ao abrir: na primeira vez os minijogos ainda estavam carregando
+
 // Versao nova no ar (o servidor avisa): no menu a tela se atualiza sozinha em T_ATUALIZA; no meio da partida so mostra o aviso, e a troca espera o menu ou um clique.
 const T_ATUALIZA = 4000;
 let versaoAberta = null, versaoNova = null, atualizaEm = 0;
@@ -1682,6 +1701,7 @@ try { const nota = sessionStorage.getItem('atualizou'); sessionStorage.removeIte
 new EventSource('/eventos').onmessage = e => {
   const m = JSON.parse(e.data);
   if (m.versao) return recebeVersao(m);
+  if (m.notas) return recebeNotas(m.notas);
   if (m.perfil) return aplicaPerfil(m.perfil);
   if (m.escolha) return recebeEscolha(m.escolha);
   if (m.pausa) return pausa(Number.isInteger(m.j) && m.j >= 1 && m.j <= SLOTS ? lugar(m.j - 1) : -1, m.continua === true);
@@ -2928,6 +2948,7 @@ function mandaCelulares(agora) {
     else if (fimRodada) Object.assign(e, { modo: 'espera', texto: fraseDoFim(i), opcoes: undefined });
     e.carta = cartaCelular(i);
     e.partida = iniciou || undefined;
+    if (e.modo === 'espera' && p.fase !== 'jogando' && ultimoJogado?.quem.includes(i)) e.gostou = { id: ultimoJogado.id, nome: ultimoJogado.nome };
     e.embalo = p.fase === 'intro' || p.fase === 'jogando' ? p.jogadores[i].embalo || undefined : undefined;
     e.it = itensCelular(i);
     e.provoca = provocador === i && (fimRodada || p.fase === 'intro') || undefined;
@@ -3000,7 +3021,7 @@ function cartaoJogo(j, quase, completo) {       // apresentacao do minijogo; com
     : p.modo === 'times' ? duplaTxt(0, 2, 1, 3) : '';
   const mini = p.jogadores.length > 2, chama = '<div class="chama">Leu? Toque em <b>Entendi</b><br>no celular</div>';
   return `<div class="cx${p.jogadores.length > 2 ? ' varios' : ''}">${tempero}${faixaMp}${coop}${embalados.length ? `<div class="oferta">${embalados.map(nomeHtml).join(' e ')} ${embalados.length > 1 ? 'entram' : 'entra'} no embalo</div>` : ''}<div class="rot">Agora é</div><h2 class="tit">${nomeJ}</h2><p>${dica}</p>${oferta}` +
-    `<div class="como">${ilustra(j)}<div class="ctl">${resumoControle(j)}</div></div><div class="obs">${obs}</div>${times}` +
+    `<div class="como">${ilustra(j)}<div class="ctl">${resumoControle(j)}</div></div><div class="obs">${obs}.${quantosAmam(j.id)}</div>${times}` +
     (mini ? `${chama}<div class="prontos mini">${todos().map(st).join('')}</div></div>` : `<div class="prontos">${st(0)}${chama}${st(1)}</div></div>`);
 }
 function cortina() { const el = $('cortina'); el.classList.remove('vai'); void el.offsetWidth; el.classList.add('vai'); }
@@ -3212,7 +3233,7 @@ function hud(agora) {
   if (p.fase !== faseVista) {
     faseVista = p.fase;
     if (iniciou && p.fase === 'jogando') guarda('historico-minijogos', JSON.stringify(p.historico));       // so a rodada que de fato comecou
-    if (iniciou && fimRodada) voaMoedas();
+    if (iniciou && fimRodada) { ultimoJogado = { id: p.jogo.id, nome: textoSeguro(p.jogo.nome, 40), quem: [...(p.duelo ?? todos())] }; voaMoedas(); }
   }
 }
 
