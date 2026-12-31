@@ -260,10 +260,10 @@ test('servidor: /in repassa o item usado (it de 0 a 15 e contador ni inteiro) e 
 test('servidor: tela e celulares recebem a versao do jogo ao entrar, e o aviso quando ela muda com o jogo aberto', async () => {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'almofadada-versao-')), arq = path.join(pasta, 'NOVIDADES.txt');
   fs.writeFileSync(arq, 'Primeira\nsegunda linha nao vai\n');
-  const outro = spawn(process.execPath, ['server.js'], { env: { ...process.env, PORT: String(PORT + 1), DADOS: pasta, NOVIDADES: arq }, stdio: 'ignore' });
+  const outro = spawn(process.execPath, ['server.js'], { env: { ...process.env, PORT: String(PORT + 7), DADOS: pasta, NOVIDADES: arq }, stdio: 'ignore' });
   try {
-    for (let k = 0; k < 40; k++) { try { await fetch(`http://127.0.0.1:${PORT + 1}/ip`); break; } catch { await espera(100); } }
-    const tela = escuta('/eventos', PORT + 1), cel = escuta('/eventos-c?j=2', PORT + 1); await espera(200);
+    for (let k = 0; k < 40; k++) { try { await fetch(`http://127.0.0.1:${PORT + 7}/ip`); break; } catch { await espera(100); } }
+    const tela = escuta('/eventos', PORT + 7), cel = escuta('/eventos-c?j=2', PORT + 7); await espera(200);
     const v = s => s.msgs.filter(m => m.versao);
     assert.equal(v(tela).length, 1); assert.deepEqual(v(tela), v(cel)); assert.equal(v(tela)[0].nota, 'Primeira');
     fs.writeFileSync(arq, 'x'.repeat(500));
