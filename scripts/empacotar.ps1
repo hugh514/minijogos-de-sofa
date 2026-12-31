@@ -29,7 +29,7 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'git archive falhou' }
   Expand-Archive (Join-Path $tmp 'fonte.zip') -DestinationPath $fonte
 
-  foreach ($a in 'server.js', 'tela.html', 'controle.html', 'logica.mjs', 'JOGAR.bat', 'LICENSE', 'package.json') {
+  foreach ($a in 'server.js', 'tela.html', 'controle.html', 'logica.mjs', 'sala.mjs', 'JOGAR.bat', 'LICENSE', 'package.json') {
     Copy-Item (Join-Path $fonte $a) $pacote
   }
   foreach ($pasta in 'jogos', 'fontes', 'modelos') { Copy-Item (Join-Path $fonte $pasta) $pacote -Recurse }
@@ -58,8 +58,8 @@ fontes\OFL.txt (fonte Baloo 2) e modelos\*\License.txt (modelos 3D da Kenney, CC
   New-Item -ItemType Directory -Force (Join-Path $destThree 'build') | Out-Null
   Copy-Item (Join-Path $three 'build\three.module.js'), (Join-Path $three 'build\three.core.js') (Join-Path $destThree 'build')
   Copy-Item (Join-Path $three 'LICENSE'), (Join-Path $three 'package.json') $destThree
-  # carregador de modelos glTF: os tres arquivos que o server.js serve em /three/addons/
-  foreach ($addon in 'loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js', 'utils/SkeletonUtils.js') {
+  # carregador de modelos glTF: os arquivos que o server.js serve em /three/addons/
+  foreach ($addon in 'loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js', 'utils/SkeletonUtils.js', 'geometries/RoundedBoxGeometry.js', 'environments/RoomEnvironment.js') {
     $destino = Join-Path $destThree "examples/jsm/$addon"
     New-Item -ItemType Directory -Force (Split-Path -Parent $destino) | Out-Null
     Copy-Item (Join-Path $three "examples/jsm/$addon") $destino

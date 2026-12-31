@@ -167,3 +167,15 @@ test('fraseItem: todo item do motor tem aviso na TV com os nomes de quem jogou e
   }
   for (const torto of [undefined, null, {}, { id: 'nada' }, { id: 'constructor' }, { id: '__proto__' }, 5]) assert.equal(fraseItem(torto, 'Ana', 'Bia'), '', JSON.stringify(torto));
 });
+
+test('pulaVistos: arena refeita no meio da rodada nao repete efeito antigo; na explicacao nao mexe', () => {
+  const { pulaVistos } = puras('tela.html', ['pulaVistos']);
+  const p = { fase: 'jogando', dados: { fx: [1, 2, 3] } };
+  const a = { visto: 0 }; pulaVistos(p, a); assert.equal(a.visto, 3);
+  const b = { visto: 0 }; pulaVistos({ ...p, fase: 'intro' }, b); assert.equal(b.visto, 0, 'efeito que o inicio da rodada pediu ainda aparece');
+  const c = {}; pulaVistos(p, c); assert.deepEqual(c, {}, 'minijogo sem contador fica como esta');
+  const d = { visto: 0 }; pulaVistos({ fase: 'jogando', dados: {} }, d); assert.equal(d.visto, 0);
+  const e = { visto: 0 }; pulaVistos({ fase: 'jogando', dados: { fx: [1, 2], fxBase: 40 } }, e); assert.equal(e.visto, 42, 'lista ja cortada (kart)');
+  const f = { visto: 57 }; pulaVistos(p, f); assert.equal(f.visto, 57, 'contador proprio do minijogo (bandeira) nao volta');
+  assert.match(fs.readFileSync(new URL('./tela.html', import.meta.url), 'utf8'), /d\.monta\?\.\(c\); pulaVistos\(p, c\.pecas\);/);
+});
