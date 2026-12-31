@@ -121,3 +121,31 @@ test('cartas de acao em todo minijogo de joystick: nada quebra, ninguem some e a
   }
   assert.ok(testados > 60, String(testados));
 });
+
+test('cartas de acao em Duplas com 5: as duplas mudam a cada rodada, e a carta acerta o rival da vez, nunca o parceiro', () => {
+  const p = arena({ n: 5, modo: 'times', carta: 'ima' });
+  p.duelo = [0, 2, 1, 3];       // nesta rodada: 1 e 2 contra 3 e 4 (o lugar 5 descansa)
+  p.jogadores.forEach((j, i) => { j.x = [0, 1.7, 5, 7, 9][i]; j.z = 0; });
+  usaCarta(p, 0); assert.equal(p.itens.at(-1).para, 2);
+  p.jogadores[0].carta = 'sopro'; p.jogadores[0].cartaUsada = false; p.t += 2; p.jogadores.forEach(j => { j.vx = 0; });
+  usaCarta(p, 0); assert.deepEqual(p.jogadores.map(j => j.vx > 0), [false, false, true, true, false]);
+  p.t += 5; p.jogadores.forEach(j => { j.vx = 0; }); usaItem(p, 0, 'bomba'); assert.equal(p.itens.at(-1).para, 2, 'item segue a mesma regra');
+});
+
+test('Troca-troca: onde ela e oferecida, os dois trocam mesmo de lugar', () => {
+  const ruins = [];
+  for (const [modo, n] of [['classico', 2], ['vs', 4], ['times', 4]]) for (const jogo of elegiveis(modo, n).slice()) {
+    if (jogo.coop || jogo.semMovimento || (jogo.controle?.modo ?? 'padrao') !== 'padrao' || jogo.controle?.joystick === false || jogo.semCarta?.includes('troca')) continue;
+    const p = criaPartida(semente(5), { n: 2 }); p.modificadores = false; configura(p, { n, modo }); pulaPara(p, jogo);
+    p.jogadores.forEach(j => { j.oferta = null; j.carta = 'troca'; });
+    for (let k = 0; k < 60 * 12 && p.fase === 'intro'; k++) passo(p, 1 / 60);
+    while (p.fase === 'jogando' && p.t < 2) passo(p, 1 / 60);
+    const eu = (p.duelo ?? [0])[0], antes = p.jogadores.map(j => [j.x, j.z]);
+    if (!usaCarta(p, eu)) continue;
+    const ele = p.itens.at(-1).para; for (let k = 0; k < 3; k++) passo(p, 1 / 60);
+    if (Math.hypot(antes[eu][0] - antes[ele][0], antes[eu][1] - antes[ele][1]) < 1.5) continue;
+    const erro = Math.hypot(p.jogadores[eu].x - antes[ele][0], p.jogadores[eu].z - antes[ele][1]);
+    if (erro > 1.5 && p.jogadores[eu].vivo) ruins.push(`${jogo.id} (${modo}): ${erro.toFixed(1)}`);
+  }
+  assert.deepEqual(ruins, []);
+});

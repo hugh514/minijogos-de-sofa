@@ -273,3 +273,9 @@ test('servidor: tela e celulares recebem a versao do jogo ao entrar, e o aviso q
     tela.fecha(); cel.fecha();
   } finally { outro.kill(); }
 });
+
+test('servidor: versao forjada em /tela nao chega ao celular', async () => {
+  const cel = escuta('/eventos-c?j=3'); await espera(100); const antes = cel.msgs.filter(m => m.versao).length;
+  await pede('POST', '/tela', JSON.stringify({ c: [null, null, { versao: 'x', modo: 'espera' }] })); await espera(150);
+  assert.equal(cel.msgs.filter(m => m.versao).length, antes); assert.equal(cel.msgs.at(-1).modo, 'espera'); cel.fecha();
+});

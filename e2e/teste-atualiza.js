@@ -9,7 +9,8 @@ const PORTA = Number(new URL(process.env.URL_JOGO || 'http://localhost:8130').po
 const FOTOS = path.join(__dirname, 'fotos'), pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'almofadada-atualiza-')), arq = path.join(pasta, 'NOVIDADES.txt');
 const erros = [];
 fs.writeFileSync(arq, 'Versão um');
-const servidor = spawn(process.execPath, ['server.js'], { cwd: path.join(__dirname, '..'), env: { ...process.env, PORT: String(PORTA), DADOS: pasta, NOVIDADES: arq }, stdio: 'ignore' });
+const sobe = () => spawn(process.execPath, ['server.js'], { cwd: path.join(__dirname, '..'), env: { ...process.env, PORT: String(PORTA), DADOS: pasta, NOVIDADES: arq }, stdio: 'ignore' });
+let servidor = sobe();
 const fim = c => { servidor.kill(); process.exit(c); };
 
 (async () => {
@@ -47,15 +48,26 @@ const fim = c => { servidor.kill(); process.exit(c); };
   await fones[1].locator('#atualiza').waitFor(); await tela.waitForTimeout(6000);
   assert.deepEqual(await Promise.all(todas.map(antiga)), [true, true, true], 'ninguem recarrega no meio da partida');
   await tela.screenshot({ path: path.join(FOTOS, 'atualiza-tv.png') }); await fones[1].screenshot({ path: path.join(FOTOS, 'atualiza-celular.png') });
-  await fones[1].locator('#atualiza').tap();
+  // toque curto no celular e um clique na TV nao recarregam
+  await fones[1].locator('#atualiza').tap(); await tela.locator('#atualiza').click(); await tela.waitForTimeout(1500);
+  await tela.locator('#atualiza', { hasText: 'recomeçar do zero' }).waitFor({ timeout: 3000 });
+  assert.deepEqual(await Promise.all(todas.map(antiga)), [true, true, true], 'toque sem querer nao recarrega');
+  // servidor reinicia ja com outra versao no meio da partida: ninguem recarrega, e o celular continua com o controle da rodada
+  const saiu = new Promise(ok => servidor.on('exit', ok)); servidor.kill(); await saiu; fs.writeFileSync(arq, 'Versão quatro'); servidor = sobe();
+  await tela.waitForTimeout(8000);
+  assert.deepEqual(await Promise.all(todas.map(antiga)), [true, true, true], 'reinicio do servidor nao derruba a partida');
+  await fones[1].waitForFunction(() => document.getElementById('espera').style.display === 'none', null, { timeout: 5000 });
+  console.log('ok servidor reiniciado no meio da partida: todos continuam jogando');
+  await fones[1].locator('#atualiza').dispatchEvent('pointerdown');
   await fones[1].waitForFunction(() => !window.__antiga && document.getElementById('atualiza')?.innerText === 'Atualizado');
   assert.deepEqual([await antiga(tela), await antiga(fones[0]), await tela.evaluate(() => window.__sala().iniciou)], [true, true, true]);
-  console.log('ok no meio da partida so avisa, e quem toca atualiza o proprio celular');
+  console.log('ok no meio da partida so avisa, e quem segura atualiza o proprio celular');
 
-  // 3. acabou a partida e a TV voltou ao menu: atualiza sozinha
-  await tela.bringToFront(); await tela.keyboard.press('v');
+  // 3. acabou a partida: no podio, depois de ver o resultado, a atualizacao entra sozinha
+  await tela.bringToFront();
+  await tela.evaluate(() => { const p = window.__p; p.jogadores[0].pontos = p.alvo; Object.assign(p, { fase: 'fim', vencedor: 0, campeao: 0, campeoes: [0], t: 0 }); });
   await Promise.all([tela, fones[0]].map(f => f.waitForFunction(() => !window.__antiga, null, { timeout: 20000 })));
-  console.log('ok ao voltar para o menu a atualizacao pendente entra');
+  console.log('ok no podio a atualizacao pendente entra');
   assert.deepEqual(erros, []);
   console.log('TUDO OK'); await browser.close(); fim(0);
 })().catch(e => { console.log('FALHOU:', e.message, '\n', erros); fim(1); });

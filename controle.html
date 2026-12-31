@@ -368,7 +368,7 @@
   #barraItens button{background:#0e3732;border:0;box-shadow:inset 0 0 0 2.5px var(--ci),0 3px 0 #0a2a26;border-radius:50%;width:44px;height:44px}
   #barraItens button b{background:var(--creme);color:#4a1426}
   #mao #barraItens{flex-wrap:wrap;justify-content:center;gap:9px 3px}
-  #topo #atualiza{flex:none;min-height:40px;padding:4px 16px 6px;border:0;border-radius:14px;background:var(--creme);color:#4a1426;font:inherit;font-size:15px;font-weight:800;white-space:nowrap;margin:0 auto;box-shadow:0 4px 0 #b59a6a} #topo #atualiza[hidden]{display:none} #topo.novaVersao #nomeJogo{display:none}
+  #topo #atualiza{flex:none;min-height:40px;padding:4px 16px 6px;border:0;border-radius:14px;background:var(--creme);color:#4a1426;font:inherit;font-size:15px;font-weight:800;white-space:nowrap;margin:0 auto;box-shadow:0 4px 0 #b59a6a} #topo #atualiza[hidden]{display:none} #topo.novaVersao #nomeJogo,#topo.novaVersao #cartaChip,#topo.novaVersao #saldoTopo{display:none} #atualiza.segura{filter:brightness(.8)}
   #topo.embalo{background:#a83a1c;box-shadow:inset 0 -5px 0 #a83a1c,inset 0 -6.5px 0 #ffe3b0}
   #cartaChip{background:var(--cc,#ffc531);box-shadow:none;color:#2a0d1a}
   /* deitado, joystick e botoes vao para as pontas (onde estao os polegares) e abrem o meio para a mao */
@@ -993,6 +993,7 @@ segura1s($('trocar'), () => { try { localStorage.removeItem('slot'); } catch {} 
 const comando = c => fetch('/comando', { method: 'POST', body: JSON.stringify({ j, c }) }).catch(() => {});
 $('continuar').onclick = () => { treme(30); fetch('/pausa', { method: 'POST', body: JSON.stringify({ j, continua: true }) }).catch(() => {}); };
 $('pausaPula').onclick = () => { treme(30); comando('pula'); };
+segura1s($('atualiza'), () => { if (versaoNova) recarrega(); });       // segurar: um toque sem querer no meio da rodada nao recarrega
 segura1s($('pausaReinicia'), () => comando('reinicia'));
 segura1s($('pausaMenu'), () => comando('menu'));
 
@@ -1389,10 +1390,9 @@ function mostraVersao() {
   clearTimeout(atualizaEm);
   bt.hidden = !versaoNova; $('topo').classList.toggle('novaVersao', versaoNova);
   if (!versaoNova) return;
-  bt.textContent = naPartida ? 'Atualizar jogo' : 'Atualizando...';
+  bt.textContent = naPartida ? 'Segure: atualizar' : 'Atualizando...';
   if (!naPartida) atualizaEm = setTimeout(recarrega, 3000);
 }
-$('atualiza').onclick = () => { if (versaoNova) recarrega(); };
 try {
   if (sessionStorage.getItem('atualizou')) {
     sessionStorage.removeItem('atualizou');
@@ -1402,7 +1402,8 @@ try {
 } catch {}
 function aplica(s) {
   if (s.versao) { versao ??= s.versao; versaoNova = s.versao !== versao; mostraVersao(); return; }
-  if (naPartida !== (s.partida === true)) { naPartida = s.partida === true; mostraVersao(); }
+  if (s.modo !== undefined && naPartida !== (s.partida === true)) {       // '{}' de servidor recem-ligado nao diz se ha partida
+    naPartida = s.partida === true; mostraVersao(); }
   const novo = j === 1 && s.sala ? 'menu' : s.modo || 'espera';       // o anfitriao (Jogador 1) tem o menu de modos na espera
   if (novo !== modo) {
     modo = novo; soltaTudo();

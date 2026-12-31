@@ -29,7 +29,7 @@ Os celulares falam com o PC pela rede Wi-Fi da casa. Qualquer aparelho nessa red
 - RF-10. O WebSocket é mínimo (RFC 6455) e serve só para receber a entrada dos celulares em `/ws`: aceita apenas quadros de texto mascarados de até 2000 bytes, destrói a conexão se o buffer passar de 8192 bytes e tem tempo limite de 30 s sem sinal.
 - RF-11. A escolha de modo guardada é esquecida quando vira partida (`comeca: true`) e quando a tela volta ao menu (`/modo-limpa`). Uma tela que abre depois recebe a escolha marcada como antiga, para não recomeçar nada.
 - RF-12. `/lugares` é só leitura e diz quais lugares (1 a 4) têm celular conectado.
-- RF-14. Ao conectar, a tela e o celular recebem a versão do jogo que está no ar e a primeira linha do `NOVIDADES.txt` (até 140 caracteres). Se os arquivos mudam com o jogo aberto, o servidor avisa todos. No menu, a TV e os celulares se atualizam sozinhos; no meio da partida só mostram o aviso, e a troca espera o menu ou um toque.
+- RF-14. Ao conectar, a tela e o celular recebem a versão do jogo que está no ar e a primeira linha do `NOVIDADES.txt` (até 140 caracteres). Se os arquivos mudam com o jogo aberto, o servidor avisa todos. No menu, a TV e os celulares se atualizam sozinhos; no meio da partida só mostram o aviso, e a troca espera o pódio ou o menu. Para trocar antes, o celular pede para segurar o botão e a TV pede um segundo clique. Reiniciar o servidor no meio da partida não recarrega ninguém. Mudança só em `jogos/` ou no `server.js` não muda a versão: atualize o `NOVIDADES.txt` junto.
 - RF-13. Não há autenticação. O jogo assume rede de casa sem exposição à internet, e qualquer aparelho da rede pode se declarar Jogador 1. Esta é uma decisão aceita e está dita em `jogos/LEIA.md`.
 
 ## Critérios de aceite
@@ -54,7 +54,7 @@ Os celulares falam com o PC pela rede Wi-Fi da casa. Qualquer aparelho nessa red
 - CA-18. Limites de conexões simultâneas e de fila de eventos (RF-9). Sem teste automatizado.
 - CA-19. Limite de corpo de `/in` e `/perfil` e corte do nome em 10 caracteres (RF-6, RF-8). Sem teste automatizado.
 - CA-21. Tela e celular recebem a mesma versão ao entrar e um só aviso quando ela muda; a nota é cortada em 140 caracteres (RF-14). `server.test.mjs`.
-- CA-22. No menu todos se atualizam e voltam ao lugar; no meio da partida ninguém recarrega sem tocar (RF-14). `e2e/teste-atualiza.js`.
+- CA-22. No menu todos se atualizam e voltam ao lugar; no meio da partida ninguém recarrega sozinho, nem com toque curto, nem com o servidor reiniciado (RF-14). `e2e/teste-atualiza.js`.
 - CA-20. A listagem de `/jogos` mostra só arquivos que casam com `[a-z0-9-]+.mjs` (RF-2). Sem teste automatizado.
 
 ## Fora do escopo

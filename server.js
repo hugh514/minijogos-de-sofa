@@ -362,6 +362,7 @@ const servidor = http.createServer((req, res) => {
     leCorpo(req, 8000, m => {
       for (let i = 0; i < SLOTS; i++) {
         if (!m.c?.[i]) continue;
+        delete m.c[i].versao;       // a versao quem diz e o servidor
         estado[i] = JSON.stringify(m.c[i]);
         for (const c of celulares[i]) manda(c, estado[i]);
       }
