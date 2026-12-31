@@ -1369,12 +1369,13 @@ function quadro(agora) {
 // ---------- o que a tela do PC manda: modo do controle, rotulos, texto secreto, opcoes, premio ----------
 let jogando = false, versao = null, vibra, vibN = null, vibBase = false;
 // Nota do minijogo que acabou: pergunta uma vez por minijogo (a resposta fica neste celular) e o PC guarda uma nota por pessoa.
-let gostouId = '', gostouFim = 0;
+let gostouId = '', gostouFim = 0, gostouVisto = '', gostouPula = 0;       // sem resposta em 8 s a pergunta sai e o Torcer volta
 const notasMinhas = (() => { try { const n = JSON.parse(localStorage.getItem('notas')); return Array.isArray(n) ? n.slice(-300) : []; } catch { return []; } })();
 function mostraGostou(g) {
   const id = typeof g?.id === 'string' && /^[a-z0-9-]{1,40}$/.test(g.id) ? g.id : '';
   if (gostouFim) return;       // respondeu agora: deixa a escolha aparecer um instante
-  gostouId = id && !notasMinhas.includes(id) ? id : '';
+  if (id !== gostouVisto) { gostouVisto = id; clearTimeout(gostouPula); gostouPula = id ? setTimeout(() => { gostouPula = 0; mostraGostou(g); }, 8000) : 0; }
+  gostouId = id && gostouPula && !notasMinhas.includes(id) ? id : '';
   $('gostou').hidden = !gostouId; $('espera').classList.toggle('pergunta', !!gostouId); document.body.classList.toggle('pergunta', !!gostouId && modo === 'espera');
   if (gostouId) $('gostouNome').textContent = textoSeguro(g.nome, 40);
 }
@@ -1383,7 +1384,7 @@ for (const bt of document.querySelectorAll('#gostou button')) bt.addEventListene
   const jogo = gostouId; notasMinhas.push(jogo); treme(30); bt.classList.add('sel');
   fetch('/nota', { method: 'POST', body: JSON.stringify({ quem: perfil.id, jogo, nota: +bt.dataset.n }) })
     .then(r => { if (r.ok) { try { localStorage.setItem('notas', JSON.stringify(notasMinhas.slice(-300))); } catch {} } }).catch(() => {});
-  gostouFim = setTimeout(() => { gostouFim = 0; bt.classList.remove('sel'); mostraGostou(null); }, 700);
+  gostouFim = setTimeout(() => { gostouFim = 0; bt.classList.remove('sel'); mostraGostou({ id: gostouVisto }); }, 700);
 });
 // Versao nova no ar: fora da partida o celular avisa e se atualiza sozinho; na partida o aviso fica no topo e espera o toque (ou o menu).
 let versaoNova = false, naPartida = false, atualizaEm = 0;

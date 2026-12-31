@@ -45,6 +45,12 @@ const URL = process.env.URL_JOGO || 'http://localhost:8130', FOTOS = path.join(_
   await acaba('moedas-festa'); await tela.waitForTimeout(700);
   assert.equal(await ana.locator('#gostou').isVisible(), false, 'nao pergunta de novo o que ja respondeu');
   console.log('ok nao pergunta duas vezes o mesmo minijogo');
+  // quem ignora a pergunta volta a ter o Torcer, sem precisar responder
+  await acaba('sumo-vidas'); await ana.locator('#gostou').waitFor(); assert.equal(await ana.locator('#torcer').isVisible(), false);
+  await tela.evaluate(() => { window.__congela = setInterval(() => { window.__p.t = Math.min(window.__p.t, 1); }, 50); });
+  await ana.locator('#torcer').waitFor({ timeout: 10000 }); assert.equal(await ana.locator('#gostou').isVisible(), false);
+  await tela.evaluate(() => clearInterval(window.__congela));
+  console.log('ok quem ignora a pergunta volta a poder torcer');
 
   await tela.waitForFunction(() => window.__p.fase === 'intro', null, { timeout: 8000 });
   await tela.evaluate(() => window.__jogo('moedas-festa')); await tela.bringToFront();

@@ -6,7 +6,7 @@ Nem todo minijogo agrada a todo mundo, e a TV não tinha como saber do que a cas
 
 ## Requisitos
 
-- RF-1. Depois da rodada, o celular de quem jogou pergunta "Gostou?" com três botões: Amei, Legal e Não curti. Cada pessoa responde uma vez por minijogo; ignorar é permitido.
+- RF-1. Depois da rodada, o celular de quem jogou pergunta "Gostou?" com três botões: Amei, Legal e Não curti. Cada pessoa responde uma vez por minijogo; quem ignora por 8 segundos volta a ver o Torcer, e a pergunta fica para a próxima vez que o minijogo sair.
 - RF-2. O servidor guarda uma nota por pessoa e minijogo em `dados/notas.json`, fora do git. Nota nova da mesma pessoa troca a antiga.
 - RF-3. O servidor só aceita `id` de pessoa e de minijogo no formato certo e nota 0, 1 ou 2, recusa gravação vinda de outro site e tem limite de tamanho. Arquivo estragado não impede o jogo de abrir.
 - RF-4. A TV recebe só a contagem por minijogo, nunca quem votou.
