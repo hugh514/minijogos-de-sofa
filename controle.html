@@ -8,14 +8,14 @@
 <style>
   @font-face{font-family:'Baloo 2';src:url(/fontes/baloo2.woff2) format('woff2');font-weight:400 800;font-display:swap}
   :root{--cor:#2f7df6;--tinta:#fff;--ouro:#ffc531}
-  html,body{margin:0;height:100%;background:#0f1220;color:#fff;font-family:'Baloo 2',system-ui,sans-serif;line-height:1.15;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#200f1d;color:#fff;font-family:'Baloo 2',system-ui,sans-serif;line-height:1.15;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
   button{font-family:inherit;color:#fff;border:0;padding:0;background:none}
   .ic{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .moeda{display:inline-block;width:1em;height:1em;border-radius:50%;flex:none;vertical-align:-.14em;background:radial-gradient(circle at 35% 30%,#fff6c2 0 16%,#ffc531 42%,#e09200 100%);box-shadow:inset 0 0 0 .08em #a86400,inset 0 0 0 .2em #ffd968}
   .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
   /* ---------- escolha do jogador ---------- */
-  #escolha{display:flex;flex-direction:column;gap:18px;justify-content:center;align-items:center;height:100%;background:radial-gradient(120% 100% at 50% 0,#27305c,#0f1220 70%)}
+  #escolha{display:flex;flex-direction:column;gap:18px;justify-content:center;align-items:center;height:100%;background:radial-gradient(120% 100% at 50% 0,#5c2752,#200f1d 70%)}
   #escolha h1{margin:0;font-size:26px;font-weight:800}
   #escolha .logo{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;opacity:.85}
   #escolha .logo i{width:34px;height:24px;border-radius:12px 12px 10px 10px;background:linear-gradient(#ff8fb8,#e0457f);box-shadow:inset 0 -4px 0 #0003;position:relative}
@@ -35,34 +35,34 @@
   #escolha button{flex:1 1 40%;font-size:22px;padding:16px 14px}
 
   /* ---------- controle ---------- */
-  #jogo{display:none;height:100%;flex-direction:column;background:radial-gradient(120% 90% at 50% 100%,#1b2140,#0f1220 70%)}
-  #topo{display:flex;align-items:center;gap:8px;padding:3px 10px;font-size:14px;background:linear-gradient(#232a4a,#191e36);border-bottom:1px solid #323a63;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  #jogo{display:none;height:100%;flex-direction:column;background:radial-gradient(120% 90% at 50% 100%,#401b39,#200f1d 70%)}
+  #topo{display:flex;align-items:center;gap:8px;padding:3px 10px;font-size:14px;background:linear-gradient(#4a2343,#361930);border-bottom:1px solid #63325a;box-shadow:0 2px 8px rgba(0,0,0,.4)}
   #topo .carinha{font-size:17px}
   #meuNome{font-size:16px;white-space:nowrap}
   .saldo{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:15px;background:rgba(0,0,0,.4);border:1px solid rgba(255,197,49,.35);border-radius:99px;padding:3px 10px 3px 5px;color:#ffe08a;font-variant-numeric:tabular-nums}
   .saldo.pulsa{animation:pulsa .5s}
   @keyframes pulsa{40%{transform:scale(1.25);background:rgba(255,197,49,.35)}}
   #topo .esp{flex:1;text-align:center;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;letter-spacing:.3px}
-  #abrePerfil,#pausar,#reagir{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:6px;min-width:48px;min-height:48px;box-sizing:border-box;background:linear-gradient(#46539a,#343f7c);border-radius:10px;padding:6px 12px;font-size:14px;font-weight:700;box-shadow:0 2px 0 #1b2147}
-  #pausar,#reagir{background:linear-gradient(#3a4166,#2a3052);box-shadow:0 2px 0 #141830}
+  #abrePerfil,#pausar,#reagir{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:6px;min-width:48px;min-height:48px;box-sizing:border-box;background:linear-gradient(#9a468a,#7c346e);border-radius:10px;padding:6px 12px;font-size:14px;font-weight:700;box-shadow:0 2px 0 #461c3e}
+  #pausar,#reagir{background:linear-gradient(#663a5e,#522a4a);box-shadow:0 2px 0 #30142b}
   #reagir{background:linear-gradient(#e0a52e,#b97f10);box-shadow:0 2px 0 #6b4604}
   #pausar:active,#abrePerfil:active,#reagir:active{transform:translateY(2px);box-shadow:none}
   /* na rodada, pausa e perfil pedem segurar 0,5 s: a barra enche enquanto o dedo fica */
   #pausar::after,#abrePerfil::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:0;background:#ffc531}
   #pausar.segura::after,#abrePerfil.segura::after{width:100%;transition:width .5s linear}
   .emoji{font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
-  #barraRea{display:none;position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:0;max-width:96vw;box-sizing:border-box;flex-wrap:wrap;justify-content:center;gap:6px;padding:8px;border-radius:18px;background:linear-gradient(#2a3158f5,#171c38f5);border:2px solid #4a58a6;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+  #barraRea{display:none;position:fixed;z-index:8;left:50%;transform:translateX(-50%);top:0;max-width:96vw;box-sizing:border-box;flex-wrap:wrap;justify-content:center;gap:6px;padding:8px;border-radius:18px;background:linear-gradient(#582a4ff5,#381732f5);border:2px solid #a64a95;box-shadow:0 10px 30px rgba(0,0,0,.6)}
   #barraRea.on{display:flex}
-  #barraRea button{width:52px;height:52px;border-radius:14px;font-size:30px;line-height:1;background:linear-gradient(#3d4780,#2b3360);box-shadow:0 3px 0 #0a0d1a}
+  #barraRea button{width:52px;height:52px;border-radius:14px;font-size:30px;line-height:1;background:linear-gradient(#803d73,#602b56);box-shadow:0 3px 0 #1a0a17}
   #barraRea button:active{transform:translateY(2px);box-shadow:none}
   .miniRea{display:grid;grid-template-columns:repeat(2,auto);gap:0 6px;height:40px;align-content:center;font-size:17px;line-height:1.15}
   .bolinha.arco{animation:matiz 3s linear infinite}
   @keyframes matiz{to{filter:hue-rotate(360deg)}}
-  .novo{display:none;position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ff4d5e;border:2px solid #191e36}
+  .novo{display:none;position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ff4d5e;border:2px solid #361930}
   .temPremio .novo{display:block}
   #texto{text-align:center;font-size:20px;font-weight:700;padding:4px 10px;min-height:0}
   .area{flex:1;display:none;align-items:center;justify-content:space-around;min-height:0}
-  #base{width:46vmin;height:46vmin;border-radius:50%;background:radial-gradient(circle,#161a2e 0 45%,#252b4a 100%);border:4px solid #3c456f;position:relative;box-shadow:inset 0 6px 16px rgba(0,0,0,.6),0 0 0 6px rgba(255,255,255,.04)}
+  #base{width:54vmin;height:54vmin;border-radius:50%;background:radial-gradient(circle,#2e1629 0 45%,#4a2543 100%);border:4px solid #6f3c65;position:relative;box-shadow:inset 0 6px 16px rgba(0,0,0,.6),0 0 0 6px rgba(255,255,255,.04)}
   #base.ativo{border-color:var(--cor);box-shadow:inset 0 6px 16px rgba(0,0,0,.6),0 0 0 6px rgba(255,255,255,.04),0 0 22px var(--cor)}
   #base{flex:none;margin:auto}
   /* seta de direcao: so aparece com o dedo mexendo, aponta para onde o boneco vai */
@@ -75,26 +75,26 @@
   #padrao.semjoy #botoes{flex:1}
   #btA,#btB,#btG{color:var(--tinta);box-shadow:inset 0 -1vmin 0 rgba(0,0,0,.25),0 1.2vmin 0 rgba(0,0,0,.55);transition:transform .05s}
   #btA{width:32vmin;height:32vmin;border-radius:50%;font-size:20px;font-weight:bold;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.4),rgba(255,255,255,0) 50%),var(--cor)}
-  #btB{width:24vmin;height:24vmin;border-radius:50%;font-size:17px;font-weight:bold;color:#fff;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.3),rgba(255,255,255,0) 50%),#555c7c}
+  #btB{width:24vmin;height:24vmin;border-radius:50%;font-size:17px;font-weight:bold;color:#fff;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.3),rgba(255,255,255,0) 50%),#7c5575}
   #padrao.semjoy #base{display:none}
   #padrao.semjoy #btA,#padrao.semjoy #btB{width:36vmin;height:36vmin}
   #btG{width:86%;height:82%;border-radius:28px;font-size:44px;font-weight:800;background:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,0) 45%),var(--cor)}
   #btA.ap,#btB.ap,#btG.ap{transform:translateY(.9vmin) scale(.97);box-shadow:inset 0 -.3vmin 0 rgba(0,0,0,.25),0 .3vmin 0 rgba(0,0,0,.55),0 0 0 1.2vmin #fff;filter:brightness(1.3)}
-  #pad{width:92%;height:88%;border-radius:24px;background:radial-gradient(circle,#232949,#171b30);border:3px dashed #56609a;position:relative;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;color:#8f98c4;box-shadow:inset 0 6px 18px rgba(0,0,0,.5)}
+  #pad{width:92%;height:88%;border-radius:24px;background:radial-gradient(circle,#492342,#30172b);border:3px dashed #9a568d;position:relative;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;color:#c390b9;box-shadow:inset 0 6px 18px rgba(0,0,0,.5)}
   #ponto{position:absolute;width:44px;height:44px;border-radius:50%;margin:-22px 0 0 -22px;display:none;pointer-events:none;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.5),rgba(255,255,255,0) 55%),var(--cor);box-shadow:0 0 0 6px rgba(255,255,255,.15),0 4px 10px rgba(0,0,0,.6)}
   #opcoes{flex-wrap:wrap;gap:10px;padding:10px;box-sizing:border-box;align-content:center}
-  #opcoes button{flex:1 1 40%;min-height:34%;border-radius:18px;font-size:24px;font-weight:700;background:linear-gradient(#3d4780,#2b3360);box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 4px 0 rgba(0,0,0,.5)}
+  #opcoes button{flex:1 1 40%;min-height:34%;border-radius:18px;font-size:24px;font-weight:700;background:linear-gradient(#803d73,#602b56);box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 4px 0 rgba(0,0,0,.5)}
   /* opcoes coloridas em linha (cor-mentirosa): s.coresOp (uma cor por botao) e s.linha */
   #opcoes.linha{flex-wrap:nowrap}
   #opcoes.linha button{flex:1 1 0;min-height:78%;font-size:20px}
-  #opcoes button.colorido{background:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,0) 50%),var(--bc);color:#10131f;font-weight:900}
+  #opcoes button.colorido{background:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,0) 50%),var(--bc);color:#1f101c;font-weight:900}
   #opcoes button.sel{outline:5px solid #fff;background:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,0) 50%),var(--cor);color:var(--tinta)}
   /* menu de modos: so o Jogador 1 (anfitriao) ve, na espera */
   #menu{flex-direction:row;gap:10px;padding:6px 10px 10px;box-sizing:border-box;align-items:stretch;justify-content:stretch}
   /* deitado: 4 colunas; em pe: lista. Cada cartao tem desenho, nome, linha (ou o motivo da trava) e, no escolhido, quantos minijogos tem */
   #menuLista{flex:1;min-width:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   #menuLista button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 6px;border-radius:16px;font-size:20px;font-weight:800;line-height:1.05;text-align:center;
-    background:linear-gradient(#3d4780,#2b3360);box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 4px 0 rgba(0,0,0,.5);border:3px solid transparent;transition:transform .15s}
+    background:linear-gradient(#803d73,#602b56);box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 4px 0 rgba(0,0,0,.5);border:3px solid transparent;transition:transform .15s}
   #menuLista svg.des{width:58px;height:34px;fill:currentColor;opacity:.9}
   #menuLista button small{font-size:14px;font-weight:700;opacity:.8}
   #menuLista button .qtd{font-size:13px;opacity:.95}
@@ -131,10 +131,10 @@
   #espera .fila{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
   #nomeIni{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:18px;font-weight:800}
   #nomeIni[hidden]{display:none}
-  #nomeIni input{width:9em;height:44px;border-radius:12px;border:2px solid #3a4478;background:#12162a;color:#fff;font:800 18px 'Baloo 2',system-ui,sans-serif;text-align:center;user-select:text;-webkit-user-select:text}
+  #nomeIni input{width:9em;height:44px;border-radius:12px;border:2px solid #783a6c;background:#2a1225;color:#fff;font:800 18px 'Baloo 2',system-ui,sans-serif;text-align:center;user-select:text;-webkit-user-select:text}
   #nomeIni button{height:44px;padding:0 16px;border-radius:12px;font-size:17px;font-weight:800;background:linear-gradient(#45d683,#1fa158);box-shadow:0 3px 0 #0f6a37}
-  #nomeIni button.leve{background:none;box-shadow:none;color:#a9b1d8;text-decoration:underline;padding:0 6px}
-  #visual{min-height:64px;padding:10px 22px;border-radius:22px;font-size:22px;font-weight:800;background:linear-gradient(#4a58a6,#36418a);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),0 6px 0 #1b2147}
+  #nomeIni button.leve{background:none;box-shadow:none;color:#d3aecc;text-decoration:underline;padding:0 6px}
+  #visual{min-height:64px;padding:10px 22px;border-radius:22px;font-size:22px;font-weight:800;background:linear-gradient(#a64a95,#883879);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),0 6px 0 #461c3e}
   #visual:active{transform:translateY(4px);box-shadow:none}
   /* torcer: alvo grande, afunda ao tocar e fica apagado na recarga */
   #torcer{min-width:min(40vw,260px);min-height:64px;padding:10px 28px;border-radius:22px;font-size:26px;font-weight:800;color:#3a2600;
@@ -147,18 +147,18 @@
   #explica small{font-size:15px;font-weight:700;color:#ffe08a}
   #explica b{font-size:30px;font-weight:800;line-height:1}
   #explica p{margin:0;font-size:20px;line-height:1.15;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .fone{display:flex;align-items:center;justify-content:space-around;gap:6px;width:170px;height:62px;margin-top:4px;padding:4px 10px;box-sizing:border-box;border-radius:14px;border:2px solid #56609a;background:#171b30;font-size:12px;font-weight:800}
-  .fone .j{width:34px;height:34px;border-radius:50%;border:2px solid #56609a;background:radial-gradient(circle,var(--cor) 0 30%,#0000 32%)}
+  .fone{display:flex;align-items:center;justify-content:space-around;gap:6px;width:170px;height:62px;margin-top:4px;padding:4px 10px;box-sizing:border-box;border-radius:14px;border:2px solid #9a568d;background:#30172b;font-size:12px;font-weight:800}
+  .fone .j{width:34px;height:34px;border-radius:50%;border:2px solid #9a568d;background:radial-gradient(circle,var(--cor) 0 30%,#0000 32%)}
   .fone .bt{min-width:34px;height:34px;padding:0 6px;border-radius:99px;display:grid;place-items:center;background:var(--cor);color:var(--tinta);white-space:nowrap;overflow:hidden}
-  .fone .bt.b{background:#555c7c;color:#fff}
-  .fone .op{padding:2px 6px;border-radius:8px;background:#3d4780}
+  .fone .bt.b{background:#7c5575;color:#fff}
+  .fone .op{padding:2px 6px;border-radius:8px;background:#803d73}
   @media (orientation:portrait){ #botao.comEx{flex-direction:column;padding:10px 6vw} #botao.comEx #btG{width:100%;height:30%} }
   /* pausa no celular: cobre o controle, mas fica abaixo do topo (o botao Tempo segue tocavel) */
-  #pausaCel{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;box-sizing:border-box;background:#0f1220f2}
+  #pausaCel{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;box-sizing:border-box;background:#200f1df2}
   #pausaCel[hidden]{display:none}
   #pausaCel h2{margin:0;font-size:30px;font-weight:800}
   #pausaCel .acoes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:640px}
-  #pausaCel button{position:relative;overflow:hidden;min-height:56px;padding:6px 20px;border-radius:16px;font-size:19px;font-weight:800;background:linear-gradient(#3d4780,#2b3360);box-shadow:0 4px 0 #0a0d1a}
+  #pausaCel button{position:relative;overflow:hidden;min-height:56px;padding:6px 20px;border-radius:16px;font-size:19px;font-weight:800;background:linear-gradient(#803d73,#602b56);box-shadow:0 4px 0 #1a0a17}
   #pausaCel #continuar{background:linear-gradient(#7af0a2,#2fbf68);color:#06210f;box-shadow:0 4px 0 #0f6b39;font-size:24px;min-width:220px}
   #pausaCel button.perigo{background:linear-gradient(#6a3045,#4a2030)}
   #pausaCel button::after,#trocar::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:0;background:#ffc531}
@@ -172,20 +172,20 @@
   #provoca button{width:60px;height:60px;border-radius:16px;font-size:34px;line-height:1;background:linear-gradient(#ffd65a,#e0a52e);box-shadow:0 4px 0 #6b4604;animation:chamaRea 1s ease-in-out infinite alternate}
   #provoca button:active{transform:translateY(3px);box-shadow:0 1px 0 #6b4604}
   @keyframes chamaRea{to{box-shadow:0 4px 0 #6b4604,0 0 16px 3px rgba(255,214,90,.7)}}
-  #cartaChip{display:none;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-weight:900;font-size:14px;color:#141a36;white-space:nowrap;background:linear-gradient(#fff,var(--cc,#ffc531));box-shadow:0 0 10px var(--cc,#ffc531)}
+  #cartaChip{display:none;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-weight:900;font-size:14px;color:#35152f;white-space:nowrap;background:linear-gradient(#fff,var(--cc,#ffc531));box-shadow:0 0 10px var(--cc,#ffc531)}
   #cartaChip.on{display:inline-flex}
   /* ---------- itens de rodada: barrinha no topo (so durante a rodada e so do que o jogador tem) e mancha de tinta ---------- */
   .i-bomba{--ci:#ff8a5c}.i-gelo{--ci:#8fd8ff}.i-turbo{--ci:#ffd84d}.i-guarda{--ci:#c79bff}.i-tinta{--ci:#a78bff}
   #barraItens{display:none;gap:6px;flex:none}
   #barraItens.on{display:flex}
-  #barraItens button{position:relative;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:21px;color:var(--ci);background:linear-gradient(#2c3460,#1c2244);border:2px solid var(--ci);box-shadow:0 2px 0 #0a0d1a}
-  #barraItens button b{position:absolute;right:-5px;bottom:-4px;min-width:18px;height:18px;border-radius:9px;padding:0 3px;box-sizing:border-box;background:#fff;color:#141a36;font-size:13px;line-height:18px;font-weight:900}
+  #barraItens button{position:relative;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:21px;color:var(--ci);background:linear-gradient(#602c56,#441c3c);border:2px solid var(--ci);box-shadow:0 2px 0 #1a0a17}
+  #barraItens button b{position:absolute;right:-5px;bottom:-4px;min-width:18px;height:18px;border-radius:9px;padding:0 3px;box-sizing:border-box;background:#fff;color:#35152f;font-size:13px;line-height:18px;font-weight:900}
   #barraItens button.off{filter:grayscale(1);opacity:.4;box-shadow:none}
   #barraItens button:active{transform:translateY(2px);box-shadow:none}
   #barraItens.nega{animation:balanca .2s 2}
   #tinta{position:fixed;inset:0;z-index:7;pointer-events:none;display:none;overflow:hidden}
   #tinta.on{display:block}
-  #tinta i{position:absolute;border-radius:47% 53% 44% 56%/55% 45% 58% 42%;background:radial-gradient(circle at 32% 28%,#6a4fd0 0 7%,#2f177a 28%,#170a40 72%);box-shadow:0 0 0 4px #170a40,3vmin 5vmin 0 -1.5vmin #170a40,-4vmin 2vmin 0 -2vmin #170a40,1vmin -5vmin 0 -2.2vmin #170a40;animation:mancha .28s cubic-bezier(.2,1.6,.4,1) both}
+  #tinta i{position:absolute;border-radius:47% 53% 44% 56%/55% 45% 58% 42%;background:radial-gradient(circle at 32% 28%,#b16ea4 0 7%,#672a5b 28%,#35152f 72%);box-shadow:0 0 0 4px #35152f,3vmin 5vmin 0 -1.5vmin #35152f,-4vmin 2vmin 0 -2vmin #35152f,1vmin -5vmin 0 -2.2vmin #35152f;animation:mancha .28s cubic-bezier(.2,1.6,.4,1) both}
   @keyframes mancha{from{transform:scale(.1)}}
   #opcoes button:active{transform:translateY(3px);filter:brightness(1.2)}
   #opcoes button.carta{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 8px;border:3px solid var(--cc,#ffc531);flex:1 1 28%}
@@ -195,46 +195,46 @@
   #opcoes button.carta ~ button:not(.carta){flex:1 1 100%;min-height:48px;font-size:18px;opacity:.9}
 
   /* ---------- perfil e loja ---------- */
-  #perfil{position:fixed;inset:0;z-index:5;display:none;grid-template-columns:minmax(190px,30%) 1fr;gap:10px;padding:8px;box-sizing:border-box;background:radial-gradient(120% 100% at 0 0,#262e58,#0f1220 70%)}
+  #perfil{position:fixed;inset:0;z-index:5;display:none;grid-template-columns:minmax(190px,30%) 1fr;gap:10px;padding:8px;box-sizing:border-box;background:radial-gradient(120% 100% at 0 0,#58264e,#200f1d 70%)}
   #lado{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0}
-  #palco{flex:1;min-height:0;position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(75% 60% at 50% 40%,#4a57a0,#1a1f3d 80%);border:1px solid #414b88;box-shadow:inset 0 0 30px rgba(0,0,0,.45)}
+  #palco{flex:1;min-height:0;position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(75% 60% at 50% 40%,#a04a90,#3d1a36 80%);border:1px solid #88417b;box-shadow:inset 0 0 30px rgba(0,0,0,.45)}
   #palco.festa{animation:brilho .7s}
   @keyframes brilho{30%{box-shadow:inset 0 0 40px rgba(255,214,90,.9);border-color:var(--ouro)}}
   #previa{position:absolute;inset:0;width:100%;height:100%}
   #saldoPerfil{position:absolute;left:8px;top:8px;font-size:17px}
-  #tagPrevia{display:none;position:absolute;right:8px;top:8px;align-items:center;gap:4px;font-size:12px;font-weight:700;background:#7fb0ff;color:#0d1330;border-radius:99px;padding:3px 9px}
+  #tagPrevia{display:none;position:absolute;right:8px;top:8px;align-items:center;gap:4px;font-size:12px;font-weight:700;background:#7fb0ff;color:#2b1226;border-radius:99px;padding:3px 9px}
   .vendoPrevia #tagPrevia{display:flex}
   #barraPrevia{display:none;gap:6px}
   .vendoPrevia #barraPrevia{display:flex}
   #comprar{flex:1;height:40px;border-radius:12px;font-size:16px;font-weight:800;color:#3a2600;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#ffe07a,#ffb81f);box-shadow:0 3px 0 #a86400;animation:chama 1.2s ease-in-out infinite}
   @keyframes chama{50%{filter:brightness(1.15)}}
-  #comprar.nao{background:#2a3052;color:#ff9aa5;box-shadow:0 3px 0 #141830;animation:none}
-  #sairPrevia{width:40px;height:40px;border-radius:12px;background:#2a3052;box-shadow:0 3px 0 #141830;display:grid;place-items:center;font-size:16px}
-  #placa{display:flex;align-items:center;gap:6px;height:40px;padding:0 10px;border-radius:12px;background:#12162a;border:2px solid #3a4478;color:#8f98c4;box-sizing:border-box}
+  #comprar.nao{background:#522a4a;color:#ff9aa5;box-shadow:0 3px 0 #30142b;animation:none}
+  #sairPrevia{width:40px;height:40px;border-radius:12px;background:#522a4a;box-shadow:0 3px 0 #30142b;display:grid;place-items:center;font-size:16px}
+  #placa{display:flex;align-items:center;gap:6px;height:40px;padding:0 10px;border-radius:12px;background:#2a1225;border:2px solid #783a6c;color:#c390b9;box-sizing:border-box}
   #placa:focus-within{border-color:var(--ouro);color:var(--ouro)}
   #nome{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:#fff;font:800 18px 'Baloo 2',system-ui,sans-serif;text-align:center;user-select:text;-webkit-user-select:text}
-  #nome::placeholder{color:#5d668f;font-weight:600}
+  #nome::placeholder{color:#8f5d85;font-weight:600}
   #conta{font-size:11px;font-variant-numeric:tabular-nums}
-  #trocar{position:relative;overflow:hidden;align-self:center;display:flex;align-items:center;gap:5px;font-size:12px;color:#8f98c4;padding:3px 10px}
+  #trocar{position:relative;overflow:hidden;align-self:center;display:flex;align-items:center;gap:5px;font-size:12px;color:#c390b9;padding:3px 10px}
   #direita{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
   #cabeca{display:flex;gap:8px;align-items:center}
-  #abas{flex:1;display:flex;gap:3px;padding:3px;min-width:0;background:#12162a;border-radius:12px;overflow-x:auto;scrollbar-width:none}
+  #abas{flex:1;display:flex;gap:3px;padding:3px;min-width:0;background:#2a1225;border-radius:12px;overflow-x:auto;scrollbar-width:none}
   #abas::-webkit-scrollbar{display:none}
-  .aba{flex:1 0 auto;padding:0 9px;height:36px;border-radius:9px;font-size:14px;font-weight:700;color:#8f98c4;position:relative}
-  .aba.ativa{background:linear-gradient(#4a58a6,#36418a);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 0 #1b2147}
-  .aba .novo{top:4px;right:6px;border-color:#12162a}
+  .aba{flex:1 0 auto;padding:0 9px;height:36px;border-radius:9px;font-size:14px;font-weight:700;color:#c390b9;position:relative}
+  .aba.ativa{background:linear-gradient(#a64a95,#883879);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 0 #461c3e}
+  .aba .novo{top:4px;right:6px;border-color:#2a1225}
   @media (max-width:900px){ .aba{font-size:13px;padding:0 4px} }      /* seis abas no celular deitado: apertam e, se ainda faltar, a faixa rola */
   #fechar{height:48px;padding:0 16px;border-radius:12px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px;background:linear-gradient(#45d683,#1fa158);box-shadow:0 3px 0 #0f6a37}
   #fechar:active,.item:active,#comprar:active{transform:translateY(2px)}
-  #paineis{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;touch-action:pan-x pan-y;scrollbar-width:none;border-radius:14px;background:rgba(10,13,28,.55);border:1px solid #2b3360}
+  #paineis{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;touch-action:pan-x pan-y;scrollbar-width:none;border-radius:14px;background:rgba(10,13,28,.55);border:1px solid #602b56}
   #paineis::-webkit-scrollbar{display:none}
   .painel{flex:0 0 100%;min-width:0;scroll-snap-align:start;overflow-y:auto;touch-action:pan-x pan-y;box-sizing:border-box;padding:8px}
   .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
   .cartao{position:relative}
-  .item{width:100%;height:102px;border-radius:14px;box-sizing:border-box;border:2px solid #39427a;background:linear-gradient(#2a325c,#1d2344);box-shadow:0 3px 0 #0a0d1a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;font-size:12px;font-weight:600}
-  .item.sel{border-color:var(--ouro);background:linear-gradient(#4a4424,#2c2a1c);box-shadow:0 0 0 2px rgba(255,197,49,.3),0 3px 0 #0a0d1a}
-  .item.vendo{border-color:#7fb0ff;box-shadow:0 0 0 2px rgba(127,176,255,.35),0 3px 0 #0a0d1a}
-  .item.falta{background:#171b33;border-color:#262c50;color:#7d86b0}
+  .item{width:100%;height:102px;border-radius:14px;box-sizing:border-box;border:2px solid #7a396e;background:linear-gradient(#5c2a52,#441d3d);box-shadow:0 3px 0 #1a0a17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;font-size:12px;font-weight:600}
+  .item.sel{border-color:var(--ouro);background:linear-gradient(#4a4424,#2c2a1c);box-shadow:0 0 0 2px rgba(255,197,49,.3),0 3px 0 #1a0a17}
+  .item.vendo{border-color:#7fb0ff;box-shadow:0 0 0 2px rgba(127,176,255,.35),0 3px 0 #1a0a17}
+  .item.falta{background:#33172e;border-color:#502648;color:#b07da6}
   .item.falta .bolinha,.item.falta .mini{filter:grayscale(.55) brightness(.6)}
   .bolinha{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),var(--c);box-shadow:inset 0 -4px 6px rgba(0,0,0,.3),0 2px 4px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.15)}
   .mini{width:56px;height:40px}
@@ -243,37 +243,37 @@
   .item.sel .etq{background:var(--ouro);color:#3a2600}
   .item.falta .etq{color:#ff9aa5;font-size:11px;padding:0 6px;gap:3px}
   .olho{position:absolute;top:3px;right:3px;width:28px;height:28px;border-radius:50%;background:rgba(8,10,24,.7);color:#cfe0ff;display:grid;place-items:center;font-size:14px}
-  .vendo + .olho{background:#7fb0ff;color:#0d1330}
+  .vendo + .olho{background:#7fb0ff;color:#2b1226}
   /* itens de rodada na loja: compra por unidade, o cartao diz quantos voce tem */
   .regraItens{margin:0 0 6px;font-size:13px;font-weight:700;color:#ffe08a}
   #lojaItens{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   .itemRod{height:auto;min-height:112px;gap:3px;padding:6px}
   .itemRod .cab{display:flex;align-items:center;gap:6px}
-  .icItem{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:var(--ci);background:#12162a;border:2px solid var(--ci);flex:none}
+  .icItem{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:var(--ci);background:#2a1225;border:2px solid var(--ci);flex:none}
   .itemRod .nm{font-size:15px;font-weight:800;color:#fff}
-  .itemRod small{font-size:11px;line-height:1.15;color:#a9b1d8;text-align:center}
+  .itemRod small{font-size:11px;line-height:1.15;color:#d3aecc;text-align:center}
   .itemRod .tem{font-size:11px;font-weight:800;color:#fff}
   .itemRod.falta .icItem{filter:grayscale(.55) brightness(.7)}
 
   /* ---------- trofeus ---------- */
   #resumo{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-  .num{flex:1 1 62px;background:#1d2344;border:1px solid #333c70;border-radius:12px;padding:5px 4px;text-align:center;font-size:10px;color:#a9b1d8;line-height:1.2}
+  .num{flex:1 1 62px;background:#441d3d;border:1px solid #703364;border-radius:12px;padding:5px 4px;text-align:center;font-size:10px;color:#d3aecc;line-height:1.2}
   .num b{display:block;font-size:18px;color:#fff}
-  #melhor{flex:1 1 100%;display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#3a3a24,#1d2344);border:1px solid #6d6230;border-radius:12px;padding:7px 10px;font-size:13px;color:#e9dfb5}
+  #melhor{flex:1 1 100%;display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#3a3a24,#441d3d);border:1px solid #6d6230;border-radius:12px;padding:7px 10px;font-size:13px;color:#e9dfb5}
   #melhor .ic{color:var(--ouro);font-size:18px}
   #melhor b{color:#fff}
   #trofeus{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:8px}
-  .trofeu{display:flex;align-items:center;gap:8px;text-align:left;padding:7px 8px;border-radius:14px;box-sizing:border-box;width:100%;background:#1a1f3d;border:2px solid #2b3360;font-size:12px;color:#fff}
-  .selo{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:18px;background:#262c50;color:#6f78a6;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
+  .trofeu{display:flex;align-items:center;gap:8px;text-align:left;padding:7px 8px;border-radius:14px;box-sizing:border-box;width:100%;background:#3d1a36;border:2px solid #602b56;font-size:12px;color:#fff}
+  .selo{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:18px;background:#502648;color:#a66f9c;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
   .ganho .selo,.pegar .selo,#aviso .selo{background:radial-gradient(circle at 35% 28%,#fff3b0,#ffc531 45%,#d98a00);color:#5a3a00}
   .trofeu .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .trofeu .tx b{font-size:13px}
-  .trofeu .tx small{color:#a9b1d8;font-size:11px}
-  .barra{height:6px;border-radius:99px;background:#0d1024;overflow:hidden;margin-top:2px}
+  .trofeu .tx small{color:#d3aecc;font-size:11px}
+  .barra{height:6px;border-radius:99px;background:#230e1f;overflow:hidden;margin-top:2px}
   .barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4f8dff,#7fd0ff)}
   .ganho .barra i,.pegar .barra i{background:linear-gradient(90deg,#ffb81f,#ffe07a)}
   .premio{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-weight:800;font-size:12px;color:#ffe08a;font-variant-numeric:tabular-nums}
-  .premio em{font-style:normal;color:#a9b1d8;font-weight:600}
+  .premio em{font-style:normal;color:#d3aecc;font-weight:600}
   .premio span{display:flex;align-items:center;gap:3px}
   .ganho{border-color:#6d6230}
   .ganho .premio{color:#7fe0a5}
@@ -300,6 +300,7 @@
     #btA{width:40vmin;height:40vmin} #btB{width:30vmin;height:30vmin}
     #padrao.semjoy #btA,#padrao.semjoy #btB{width:40vmin;height:40vmin}
   }
+  #escolha .quem{max-height:66vh;overflow:auto;gap:10px;align-content:flex-start} #escolha .quem button{flex:0 1 30%;padding:12px 14px}
 </style>
 </head>
 <body>
@@ -542,6 +543,27 @@ function treme(padrao, forte = false, daRede = false) {
 const ic = nome => `<svg class="ic"><use href="#i-${nome}"/></svg>`;
 const MOEDA = '<i class="moeda"></i>';
 function guarda(chave, v) { try { localStorage.setItem(chave, JSON.stringify(v)); } catch {} }
+// O perfil fica no celular e tambem no cofre do PC (o endereco do PC muda e o navegador do celular esqueceria tudo).
+let vaiCofre = 0;
+function guardaPerfil() {
+  guarda('perfil' + j, perfil);
+  clearTimeout(vaiCofre); vaiCofre = setTimeout(mandaCofre, 250);
+}
+let cofreIndo = false, faltaCofre = false;
+async function mandaCofre() {       // um envio por vez: cada um parte da versao (perfil.v) que o PC devolveu no anterior
+  if (cofreIndo) { faltaCofre = true; return; }
+  cofreIndo = true;
+  try {
+    do {
+      faltaCofre = false;
+      const r = await (await fetch('/cofre', { method: 'POST', body: JSON.stringify({ id: perfil.id, perfil }), ...limite(5000) })).json();
+      if (r?.velho) { perfil = limpaPerfil(r.velho); salvaPerfil(); mostraMoedas(); }       // o PC tem uma copia mais nova (outro celular, outro endereco): ela passa a valer aqui
+      else if (r) { perfil.v = r.v; guarda('perfil' + j, perfil); }
+    } while (faltaCofre);
+  } catch {} finally { cofreIndo = false; }
+}
+const limite = ms => typeof AbortSignal.timeout === 'function' ? { signal: AbortSignal.timeout(ms) } : {};
+const novoId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), v => (v % 36).toString(36)).join('');
 function le(chave) { try { return JSON.parse(localStorage.getItem(chave)); } catch { return null; } }
 
 // ---------- estado enviado para a tela ----------
@@ -629,7 +651,7 @@ function confereTrofeus() {             // 1 = conquistado, falta pegar o bonus;
 
 function salvaPerfil() {
   confereTrofeus();
-  guarda('perfil' + j, perfil);
+  guardaPerfil();
   const cor = (CORES[perfil.cor] ?? CORES[j - 1])[0];
   const [r, g, az] = [1, 3, 5].map(k => parseInt(cor.slice(k, k + 2), 16));
   const raiz = document.documentElement.style;
@@ -718,7 +740,7 @@ function lojaItens() {
     bt.onclick = () => {
       if (!compraItem(perfil, k)) return treme([30, 60, 30]);
       flutua('-' + preco); treme(40);
-      guarda('perfil' + j, perfil); mostraMoedas(); desenhaLoja(); itensVis = '';       // sem salvaPerfil: ele reenvia o perfil e a tela refaria o boneco no meio da rodada
+      guardaPerfil(); mostraMoedas(); desenhaLoja(); itensVis = '';       // sem salvaPerfil: ele reenvia o perfil e a tela refaria o boneco no meio da rodada
     };
     grade.append(bt);
   });
@@ -733,7 +755,7 @@ function mostraItens(s) {
   const e = s.it && typeof s.it === 'object' ? s.it : {}, barra = $('barraItens'), vale = jogando && Number.isInteger(e.m);
   const vistos = perfil.gastos.length && perfil.gastos.at(-1);
   if (gastaItem(perfil, e.g, itemPendente)) { itemPendente = false; if (aberto) desenhaLoja(); }
-  if (perfil.gastos.at(-1) !== vistos) guarda('perfil' + j, perfil);
+  if (perfil.gastos.at(-1) !== vistos) guardaPerfil();
   if (Number.isInteger(e.n)) {
     if (itNeg !== null && e.n > itNeg) { itemPendente = false; treme([30, 60, 30]); barra.classList.remove('nega'); void barra.offsetWidth; barra.classList.add('nega'); }      // o motor recusou (alvo protegido, limite): nada foi gasto
     itNeg = e.n;
@@ -817,7 +839,7 @@ function minhasReacoes() { return [...GRATIS, ...PACOTES.flatMap((p, i) => perfi
 function fechaBarra() { barraRea.classList.remove('on'); $('reagir').setAttribute('aria-expanded', 'false'); }
 function reage(k) {
   r = k; nr++; treme(20);
-  perfil.est.reacoes++; confereTrofeus(); guarda('perfil' + j, perfil);       // sem salvaPerfil: ele reenvia o perfil e a tela refaria o boneco
+  perfil.est.reacoes++; confereTrofeus(); guardaPerfil();       // sem salvaPerfil: ele reenvia o perfil e a tela refaria o boneco
   if (aberto) desenhaTrofeus();
   fechaBarra(); envia();
 }
@@ -896,6 +918,11 @@ function tronco(c, y0, y1, r0, r1, cor, borda) {      // lateral de cilindro ou 
 function pontudo(c, bx, by, ang, r, h, cor, borda) {  // cone fino: base em (bx, by), inclinado ang para a direita
   const ax = Math.sin(ang), ay = Math.cos(ang);
   poli(c, [[bx - ay * r, by + ax * r], [bx + ay * r, by - ax * r], [bx + ax * h, by + ay * h]], cor, borda);
+}
+function corpoAlmofada(c) {             // o mesmo contorno do sala.mjs: redondo nos lados, cheio nos cantos
+  c.beginPath();
+  for (let k = 0; k < 56; k++) { const a = k * Math.PI / 28, x = Math.cos(a), y = Math.sin(a), r = 0.8 / (Math.abs(x) ** 2.6 + Math.abs(y) ** 2.6) ** (1 / 2.6); k ? c.lineTo(x * r, y * r) : c.moveTo(x * r, y * r); }
+  c.closePath();
 }
 const ESPETADO = [3, 4, 5, 7];          // nascem de dentro da cabeca: desenhados antes do corpo
 function chapeu2d(c, tipo, t) {
@@ -1047,12 +1074,12 @@ function pele2d(c, idx, t) {
 const ESTRELAS = [[-0.5, 0.45, 0.035], [0.35, 0.6, 0.03], [0.1, 0.2, 0.025], [-0.2, -0.3, 0.04], [0.5, -0.1, 0.03], [-0.6, -0.1, 0.025], [0.2, -0.55, 0.03], [0.6, 0.3, 0.02], [-0.05, 0.7, 0.025], [-0.4, -0.6, 0.02]];
 function boneco(c, idx, tipo, t, pisca) {
   if (ESPETADO.includes(tipo)) chapeu2d(c, tipo, t);
-  c.beginPath(); c.arc(0, 0, 0.8, 0, 7);
+  corpoAlmofada(c);
   if (idx === 13) { c.shadowColor = '#39ff14'; c.shadowBlur = 14; }      // neon brilha
   if (idx === 14) { c.shadowColor = '#ff5a12'; c.shadowBlur = 8 + Math.sin(t * 3.2) * 4; }      // lava pulsa
   if (idx === 20) { c.shadowColor = '#c9b8ff'; c.shadowBlur = 16; }      // fantasma: meio transparente, com halo
   c.fillStyle = estiloCor(c, idx, t); c.fill(); c.shadowBlur = 0;
-  if (idx >= 14) { c.save(); c.clip(); pele2d(c, idx, t); c.restore(); c.beginPath(); c.arc(0, 0, 0.8, 0, 7); }
+  if (idx >= 14) { c.save(); c.clip(); pele2d(c, idx, t); c.restore(); corpoAlmofada(c); }
   if (idx === 12) {                                                       // galaxia: nuvem rosa e estrelas
     c.save(); c.clip();
     const n = c.createRadialGradient(0.35, 0.1, 0, 0.35, 0.1, 0.5); n.addColorStop(0, 'rgba(255,90,200,.6)'); n.addColorStop(1, 'rgba(255,90,200,0)');
@@ -1435,13 +1462,14 @@ $('menuConectados').addEventListener('click', ev => {       // Duplas: tocar em 
 });
 $('menuGo').addEventListener('click', () => { if (!$('menuGo').disabled) { treme([40, 40, 120]); mandaModo(escolhaLocal, true); } });
 
-function comecar(num) {
-  j = num; guarda('slot', j);
+function limpaPerfil(salvo) {
   // perfil salvo antigo ou estragado: o que faltar ou vier torto volta para o padrao
-  const salvo = le('perfil' + j), lista = (v, cat) => Array.isArray(v) ? [...new Set(v.filter(i => cat ? noCatalogo(cat, i) : Number.isInteger(i)))] : null;      // sem repetido nem indice de fora: os trofeus contam o tamanho
-  perfil = { nome: '', cor: j - 1, chapeu: 0, pet: 0, rastro: 0, moedas: 0, cores: [0, 1], chapeus: [0], pets: [0], rastros: [0], pacotes: [], premios: [], ...salvo };
-  perfil.nome = String(perfil.nome ?? '').slice(0, 10);
-  perfil.moedas = Math.max(0, perfil.moedas | 0);
+  const lista = (v, cat) => Array.isArray(v) ? [...new Set(v.filter(i => cat ? noCatalogo(cat, i) : Number.isInteger(i)))] : null;      // sem repetido nem indice de fora: os trofeus contam o tamanho
+  const perfil = { nome: '', cor: j - 1, chapeu: 0, pet: 0, rastro: 0, moedas: 0, cores: [0, 1], chapeus: [0], pets: [0], rastros: [0], pacotes: [], premios: [], ...salvo };
+  perfil.nome = typeof perfil.nome === 'string' ? perfil.nome.slice(0, 10) : '';
+  if (!Number.isInteger(perfil.v) || perfil.v < 0 || perfil.v > 1e9) perfil.v = 0;
+  if (!/^[a-z0-9]{16}$/.test(perfil.id)) perfil.id = novoId();
+  perfil.moedas = Number.isFinite(perfil.moedas) ? Math.min(1e9, Math.max(0, Math.trunc(perfil.moedas))) : 0;
   perfil.cores = lista(perfil.cores, CORES) ?? [0, 1];
   if (!perfil.cores.includes(j - 1)) perfil.cores.push(j - 1);       // a cor padrao do lugar (verde no 3, amarelo no 4) ja e do jogador
   perfil.chapeus = lista(perfil.chapeus, CHAPEUS) ?? [0];
@@ -1461,6 +1489,11 @@ function comecar(num) {
   for (const k in EST0) if (k !== 'porJogo') perfil.est[k] = Math.max(0, perfil.est[k] | 0);
   if (!perfil.est.porJogo || typeof perfil.est.porJogo !== 'object') perfil.est.porJogo = {};
   if (!perfil.trofeus || typeof perfil.trofeus !== 'object') perfil.trofeus = {};
+  return perfil;
+}
+function comecar(num) {
+  j = num; guarda('slot', j);
+  perfil = limpaPerfil(le('perfil' + j));
   pedeNome = !perfil.nome && !le('semNome' + j);       // primeira vez neste lugar sem nome: a espera pergunta "Como te chamam?" (pode pular)
   $('escolha').style.display = 'none';
   $('jogo').style.display = 'flex';
@@ -1473,8 +1506,7 @@ function comecar(num) {
 }
 
 // ---------- joystick ----------
-// Joystick flutuante: nasce onde o dedo encosta (em qualquer lugar da area, fora dos botoes), entao nao precisa
-// olhar para o celular para achar o centro. Se o dedo passa da borda, o centro vai junto.
+// Joystick fixo: o centro da base nunca sai do lugar. O dedo pode descer em qualquer ponto da area, fora dos botoes.
 const base = $('base'), seta = $('seta'), bola = $('bola'), areaPadrao = $('padrao');
 // @puras (funcoes sem DOM: o teste le este trecho do html)
 const ZONA_MORTA = 0.1;
@@ -1499,6 +1531,11 @@ function botaoNaPos(px, py, ca, cb, temA = true, temB = true, atual = null) {
   }
   return dA <= dB ? 'A' : 'B';
 }
+// Joystick fixo: o centro nunca sai do lugar. Dedo alem da borda vale o maximo naquela direcao.
+function desvioFixo(px, py, centro, raio) {
+  const dx = px - centro.x, dy = py - centro.y, dist = Math.hypot(dx, dy), k = dist > raio ? raio / dist : 1;
+  return { dx: dx * k, dy: dy * k, len: Math.min(1, dist / raio) };
+}
 // @fim-puras
 // @puras-texto (funcoes sem DOM: o tela.test.mjs le este trecho)
 const CRU = /\[object \w+\]|\b(?:undefined|NaN|null)\b/g;
@@ -1507,21 +1544,14 @@ const milhar = n => (Number.isInteger(n) ? n : 0).toLocaleString('pt-BR');
 const pareceId = s => typeof s === 'string' && /^[a-z0-9-]+$/.test(s);
 // @fim-puras-texto
 const bordaJoy = { x: false };       // dedo na borda: vibra uma vez por chegada
-let dedo = null, origem = null, casa = null;      // origem: centro atual; casa: centro de repouso do desenho
+let dedo = null;
 function mover(t) {
-  const raio = base.offsetWidth / 2;
-  let dx = t.clientX - origem.x, dy = t.clientY - origem.y;
-  const dist = Math.hypot(dx, dy);
-  if (dist > raio) {                       // arrasta o centro atras do dedo
-    origem.x += dx / dist * (dist - raio); origem.y += dy / dist * (dist - raio);
-    dx = dx / dist * raio; dy = dy / dist * raio;
-  }
-  const len = Math.min(1, dist / raio);
+  const r = base.getBoundingClientRect(), raio = base.clientWidth / 2;       // o centro e lido a cada movimento: girar o aparelho com o dedo na tela muda a base de lugar
+  const { dx, dy, len } = desvioFixo(t.clientX, t.clientY, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, raio);
   const forca = forcaJoystick(len);       // tremor do dedo parado nao anda
   if (len >= 0.98 && !bordaJoy.x) { bordaJoy.x = true; treme(10); } else if (len < 0.8) bordaJoy.x = false;
   const k = len ? forca / len : 0;
   x = Math.round(dx / raio * k * 1000) / 1000; y = Math.round(dy / raio * k * 1000) / 1000;
-  base.style.transform = `translate(${origem.x - casa.x}px, ${origem.y - casa.y}px)`;
   bola.style.transform = `translate(${dx / raio * 75}%, ${dy / raio * 75}%)`;
   base.classList.toggle('mexe', forca > 0);
   if (forca > 0) seta.style.transform = `rotate(${Math.atan2(dy, dx) + Math.PI / 2}rad)`;
@@ -1529,17 +1559,15 @@ function mover(t) {
 }
 function soltaJoystick() {
   dedo = null; x = y = 0;
-  bola.style.transform = ''; base.style.transform = ''; base.classList.remove('ativo', 'mexe'); bordaJoy.x = false;
+  bola.style.transform = ''; base.classList.remove('ativo', 'mexe'); bordaJoy.x = false;
   envia();
 }
 areaPadrao.addEventListener('touchstart', e => {
   if (e.target.closest('#botoes')) return;   // botoes A e B cuidam de si
   e.preventDefault();
   if (dedo !== null || !base.offsetWidth) return;   // sem joystick na tela, ou segundo dedo (ou a palma) nao rouba o joystick
-  const t = e.changedTouches[0], r = base.getBoundingClientRect();
-  if (!base.style.transform) casa = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  casa ??= { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  dedo = t.identifier; origem = { x: t.clientX, y: t.clientY };
+  const t = e.changedTouches[0];
+  dedo = t.identifier;
   base.classList.add('ativo'); mover(t);
 });
 areaPadrao.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === dedo) { mover(t); e.preventDefault(); } });
@@ -1635,8 +1663,47 @@ document.addEventListener('touchend', () => {
 // ---------- escolha do lugar: nome salvo neste celular, a cor do lugar e se alguem ja esta nele ----------
 let pedeNome = false;
 const LUGARES = [['#2f7df6', 'azul'], ['#f0458f', 'rosa'], ['#35c26b', 'verde'], ['#ffc531', 'amarelo'], ['#9b5cf6', 'roxo']];
+// quem ja jogou neste PC: aparece quando este celular ainda nao tem perfil no lugar
+const conhecidos = fetch('/cofre', limite(4000)).then(r => r.json()).then(v => Array.isArray(v) ? v : []).catch(() => []);
+let entrando = false;
+async function entra(n) {       // o PC pode ter uma copia mais nova (jogou por outro endereco ou outro lugar do sofa): vale a mais nova
+  if (entrando) return;
+  entrando = true;
+  const meu = le('perfil' + n);
+  if (typeof meu?.id === 'string') try {
+    const dele = await (await fetch('/cofre/' + encodeURIComponent(meu.id), limite(2000))).json();
+    if (dele && (dele.v ?? 0) > (meu.v ?? 0)) guarda('perfil' + n, dele);
+  } catch {}
+  entrando = false; comecar(n);
+}
+async function escolheLugar(n) {
+  if (le('perfil' + n)) return entra(n);
+  if (entrando) return;
+  const caixa = $('lugares');
+  entrando = true; caixa.previousElementSibling.textContent = 'Só um instante…';
+  const gente = await conhecidos; entrando = false;
+  if (!gente.length) return comecar(n);
+  caixa.previousElementSibling.textContent = 'Você já jogou aqui?';
+  caixa.textContent = ''; caixa.classList.add('quem');
+  const botao = (nome, sub, cor, acao) => {
+    const bt = document.createElement('button'), tx = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
+    bt.style.setProperty('--c', cor); tx.className = 'tx'; b.textContent = nome; sm.textContent = sub; tx.append(b, sm); bt.append(tx); bt.onclick = acao; caixa.append(bt);
+  };
+  botao('Sou novo', 'começar do zero', '#d9502f', () => { if (!entrando) comecar(n); });
+  const titulo = caixa.previousElementSibling;
+  for (const q of gente.slice(0, 11)) botao(textoSeguro(q.nome, 10) || 'Sem nome', milhar(q.moedas) + ' moedas', '#8a2942', async () => {
+    if (entrando) return;       // o primeiro toque vale
+    entrando = true;
+    let p = null;
+    try { p = await (await fetch('/cofre/' + q.id, limite(4000))).json(); } catch {}
+    entrando = false;
+    if (!p) { titulo.textContent = 'Não consegui buscar. Toque de novo.'; return; }       // entrar zerado faria a pessoa achar que perdeu tudo
+    guarda('perfil' + n, p); comecar(n);
+  });
+}
 function montaEscolha(ocupado = []) {
   const caixa = $('lugares');
+  if (entrando || caixa.classList.contains('quem')) return;       // ja escolheu o lugar: /lugares atrasado nao desfaz a lista de nomes
   caixa.textContent = '';
   LUGARES.forEach(([c, palavra], k) => {
     const n = k + 1, salvoN = le('perfil' + n), nm = textoSeguro(salvoN?.nome, 10), tomado = ocupado[k] === true;
@@ -1644,7 +1711,7 @@ function montaEscolha(ocupado = []) {
     bt.style.setProperty('--c', c); bt.className = (k === 3 ? 'claro' : '') + (tomado ? ' ocupado' : '');      // ocupado fica apagado, mas tocavel (pode ser uma aba velha deste mesmo celular)
     cara.className = 'carinha'; cara.setAttribute('aria-hidden', 'true'); tx.className = 'tx';
     b.textContent = nm || 'Jogador ' + n; sm.textContent = tomado ? 'ocupado' : palavra;
-    tx.append(b, sm); bt.append(cara, tx); bt.onclick = () => comecar(n);
+    tx.append(b, sm); bt.append(cara, tx); bt.onclick = () => escolheLugar(n);
     caixa.append(bt);
   });
 }
@@ -1659,7 +1726,7 @@ $('nomeNovo').addEventListener('keydown', e => { if (e.key === 'Enter') guardaNo
 $('depois').onclick = () => guardaNome('');
 
 const salvo = le('slot');
-if (Number.isInteger(salvo) && salvo >= 1 && salvo <= LUGARES.length) comecar(salvo);
+if (Number.isInteger(salvo) && salvo >= 1 && salvo <= LUGARES.length) entra(salvo);
 </script>
 </body>
 </html>

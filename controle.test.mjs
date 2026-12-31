@@ -230,3 +230,12 @@ test('itens: confirmacao que nao e de um toque deste celular so fica registrada,
   assert.equal(gastaItem(perfil, { id: 'z-2', k: 0 }, true), true);
   assert.equal(perfil.itens.bomba, 1);
 });
+
+test('joystick fixo: o centro nao anda, passar da borda so prende no maximo e voltar um pouco ja muda a direcao', () => {
+  const { desvioFixo } = new Function(`${trecho}; return { desvioFixo };`)();
+  const c = { x: 100, y: 100 };
+  assert.deepEqual(desvioFixo(100, 100, c, 50), { dx: 0, dy: 0, len: 0 });
+  assert.deepEqual(desvioFixo(125, 100, c, 50), { dx: 25, dy: 0, len: 0.5 });
+  assert.deepEqual(desvioFixo(400, 100, c, 50), { dx: 50, dy: 0, len: 1 }, 'dedo longe: preso na borda');
+  assert.deepEqual(desvioFixo(75, 100, c, 50), { dx: -25, dy: 0, len: 0.5 }, 'depois de ir longe, o centro continua o mesmo');
+});

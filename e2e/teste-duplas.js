@@ -39,7 +39,11 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   }
   await frente();
   await tela.waitForFunction(() => window.__sala().seguidos === 4, null, { timeout: 10000 });
-  const toque = (page, type, x, y) => page.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+  // o joystick e fixo: o dedo desce no centro da base, e os movimentos do teste valem a partir dali
+  const toque = async (page, type, x, y) => {
+    if (type === 'touchStart') page.desvio = await page.evaluate(([x, y]) => { const r = document.getElementById('base').getBoundingClientRect(); return r.width ? [r.left + r.width / 2 - x, r.top + r.height / 2 - y] : [0, 0]; }, [x, y]);
+    await page.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + page.desvio[0], y: y + page.desvio[1], id: 1 }] });
+  };
   const menu = fones[0];
   const pilula = n => menu.locator(`#menuConectados i[data-n="${n}"]`);
   const ladoDoPlacar = k => tela.locator('#placar .lado').nth(k).locator('.nm').allTextContents();

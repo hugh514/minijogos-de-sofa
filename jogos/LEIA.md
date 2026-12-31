@@ -34,7 +34,7 @@ export default {
   duracao: 25,          // se a rodada tem tempo fixo, a tela mostra a contagem regressiva
   coop: true,           // cooperativo: os dois jogam juntos (ver "Minijogo cooperativo")
   semNome: true,        // esconde o nome flutuante ("Jogador N") em cima dos bonecos (kart: o nome do rival atrás da câmera atrapalha)
-  tema: 4,              // fixa o cenário (céu, mar, enfeites) em vez de sortear pelo id: índice em TEMAS do tela.html (0 dia azul, 1 pôr do sol, 2 noite, 3 doce rosa, 4 verde-água, 5 deserto, 6 neve, 7 roxo escuro). Use quando as cores do minijogo somem no cenário sorteado
+  tema: 4,              // fixa as cores do cenário (piso de madeira, tapete, borda da arena) em vez de sortear pelo id: índice em TEMAS do tela.html (0 dia azul, 1 pôr do sol, 2 noite, 3 doce rosa, 4 verde-água, 5 deserto, 6 neve, 7 roxo escuro). Use quando as cores do minijogo somem no cenário sorteado
   modelos: ['pacote/arquivo'],   // modelos 3D que a tela baixa antes da rodada (ver "Modelos 3D"). Sem a lista o modelo pode não ter chegado na 1ª rodada
 
   inicia(p) { ... },            // monta a rodada: p.arena, posição dos jogadores, p.dados

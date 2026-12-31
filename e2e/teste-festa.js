@@ -42,7 +42,11 @@ async function celular(browser, n) {
   const estado = () => ev(() => ({ fase: window.__p.fase, t: window.__p.t, jogo: window.__p.jogo.id, modo: window.__p.modo, n: window.__p.n, erros: window.__p.erros, sala: window.__sala() }));
   globalThis.__estado = estado;
   const fones = [];
-  const toque = (page, type, x, y) => page.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+  // o joystick e fixo: o dedo desce no centro da base, e os movimentos do teste valem a partir dali
+  const toque = async (page, type, x, y) => {
+    if (type === 'touchStart') page.desvio = await page.evaluate(([x, y]) => { const r = document.getElementById('base').getBoundingClientRect(); return r.width ? [r.left + r.width / 2 - x, r.top + r.height / 2 - y] : [0, 0]; }, [x, y]);
+    await page.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + page.desvio[0], y: y + page.desvio[1], id: 1 }] });
+  };
 
   // O joystick de cada celular anda na direcao que "dir(i, k)" devolve (dx, dy, de -60 a 60) por "ms" milissegundos.
   async function anda(lista, ms, dir) {

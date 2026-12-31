@@ -44,7 +44,11 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   // o anfitriao mexe no menu logo: assim a partida nao comeca sozinha enquanto o pessoal esta na Loja
   await fones[0].locator('#menuLista button[data-m=vs]').tap(); await frente();
   await tela.waitForFunction(() => window.__sala().escolhaModo === 'vs', null, { timeout: 4000 });
-  const toque = (page, type, x, y) => page.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+  // o joystick e fixo: o dedo desce no centro da base, e os movimentos do teste valem a partir dali
+  const toque = async (page, type, x, y) => {
+    if (type === 'touchStart') page.desvio = await page.evaluate(([x, y]) => { const r = document.getElementById('base').getBoundingClientRect(); return r.width ? [r.left + r.width / 2 - x, r.top + r.height / 2 - y] : [0, 0]; }, [x, y]);
+    await page.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + page.desvio[0], y: y + page.desvio[1], id: 1 }] });
+  };
   const estoque = f => f.evaluate(() => ({ ...perfil.itens, moedas: perfil.moedas }));
   const barra = f => f.evaluate(() => [...document.querySelectorAll('#barraItens.on button')].map(b => [b.dataset.item, +b.querySelector('b').textContent, !b.classList.contains('off')]));
 

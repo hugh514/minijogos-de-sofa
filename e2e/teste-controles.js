@@ -144,6 +144,17 @@ async function celular(browser, botao) {
     assert.equal(await tela.evaluate(() => window.__p.fase), 'jogando', 'a rodada nao pode ter acabado no meio do teste');
   }
 
+  // 4b) girar o aparelho com o dedo no joystick: o centro acompanha a base, e o dedo no centro novo vale parado
+  const centro = () => um.evaluate(() => { const r = document.getElementById('base').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await vira({ width: 844, height: 390 }); await espera(200);
+  await poe(um, 1, ...(await centro()));
+  await vira({ width: 390, height: 844 }); await espera(300);
+  const [gx, gy] = await centro();
+  await poe(um, 1, gx + 60, gy); await entAte(v => v.x > 0.3 && Math.abs(v.y) < 0.05, 'girado: direita e direita');
+  await poe(um, 1, gx, gy); await entAte(v => v.x === 0 && v.y === 0, 'girado: dedo no centro novo fica parado');
+  await tira(um);
+  console.log('ok girar o aparelho com o dedo no joystick nao desloca o centro');
+
   // 5) pausa e perfil na rodada pedem segurar 0,5 s
   await vira({ width: 844, height: 390 }); await espera(200);
   const pausado = () => tela.evaluate(() => getComputedStyle(document.getElementById('pausa')).display !== 'none');

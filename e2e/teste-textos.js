@@ -57,6 +57,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   const amostra = async (rotulo, vezes = 4) => { for (let k = 0; k < vezes; k++) { await confere(rotulo); await espera(500); } };
   // fora da rodada (explicacao, pausa sem rodada, podio) nao sobra inventario, selo nem placar do minijogo anterior
   const semSobra = async rotulo => {
+    await ev(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => ok())))));       // com o PC carregado o primeiro quadro pode atrasar: confere depois de 3 quadros desenhados
     const s = await ev(() => ({ inv: document.querySelectorAll('#placar .inv').length, selo: document.getElementById('selo').textContent, pl: document.getElementById('rodadaPl').textContent }));
     assert.deepEqual(s, { inv: 0, selo: '', pl: '' }, rotulo + ': sobrou coisa do minijogo na tela');
   };
@@ -77,7 +78,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
     await ev(x => window.__jogo(x), id);
     await tela.waitForFunction(x => window.__p.jogo.id === x && window.__p.fase === 'intro', id, { timeout: 5000 });
     await espera(900);
-    await confere(id + ' explicacao'); await semSobra(id + ' explicacao');
+    await semSobra(id + ' explicacao'); await confere(id + ' explicacao');
     if (fotos) { await foto('tv-explicacao'); await foto('cel-explicacao', fones[1]); }
     for (let i = 0; i < n; i++) {
       await entendi(i);
@@ -133,8 +134,10 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   await fones[0].locator('#menuGo').tap(); await frente();
   await tela.locator('#espera').waitFor({ state: 'hidden', timeout: 8000 });
   const festa = await ev(() => import('/logica.mjs').then(m => m.elegiveis('vs', 4).map(j => j.id)));
-  for (const [k, id] of festa.entries()) await rodada(id, 4, k === 0);
-  console.log(`ok ${festa.length} minijogos de festa com 4 nomes, sem texto cru: ${festa.join(', ')}`);
+  // PARTE divide a varredura (inteira ela passa de 10 min): festa, duelo1 e duelo2. Sem PARTE, faz tudo.
+  const parte = process.env.PARTE ?? '';
+  for (const [k, id] of (parte.startsWith('duelo') ? festa.slice(0, 1) : festa).entries()) await rodada(id, 4, k === 0);
+  console.log(`ok ${parte.startsWith('duelo') ? 1 : festa.length} minijogos de festa com 4 nomes, sem texto cru`);
 
   // pausa pedida pelo lugar 2: TV, celular do J1 (com as acoes) e do 2
   await posta(fones[1], '/pausa', { j: 2 });
@@ -189,8 +192,9 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   await fones[0].locator('#menuGo').tap(); await frente();
   await tela.locator('#espera').waitFor({ state: 'hidden', timeout: 8000 });
   const classico = await ev(() => import('/logica.mjs').then(m => m.elegiveis('classico', 2).map(j => j.id)));
-  for (const id of classico) await rodada(id, 2, false);
-  console.log(`ok ${classico.length} minijogos do Duelo com nomes, sem texto cru`);
+  const meio = Math.ceil(classico.length / 2), faz = parte === 'festa' ? [] : parte === 'duelo1' ? classico.slice(0, meio) : parte === 'duelo2' ? classico.slice(meio) : classico;
+  for (const id of faz) await rodada(id, 2, false);
+  console.log(`ok ${faz.length} minijogos do Duelo com nomes, sem texto cru`);
 
   assert.deepEqual(erros, [], 'erros de console: ' + erros.join(' | '));
   console.log('ok zero erros de console e de pagina');

@@ -112,7 +112,7 @@ export default {
 
   monta(c) {
     const { THREE, malha, grupo, pecas, cores } = c;
-    pecas.visto = 0; pecas.band = []; pecas.marcas = []; pecas.halos = []; pecas.luzes = [[], []];
+    pecas.visto = c.p.dados.fx.at(-1)?.n ?? 0; pecas.band = []; pecas.marcas = []; pecas.halos = []; pecas.luzes = [[], []];
     pecas.rodas = []; pecas.chamas = [];
 
     // gramado em faixas, linha do meio e circulo central
