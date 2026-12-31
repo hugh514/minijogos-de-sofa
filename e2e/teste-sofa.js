@@ -107,7 +107,7 @@ const erros = [];
   // celular cai no meio da partida, a tela volta ao menu e ele reconecta: o pet aparece ao lado do dono, sem vir deslizando da arena
   await tela.keyboard.press('Enter');
   await tela.waitForFunction(() => window.__sala().iniciou);
-  await tela.evaluate(() => { const p = window.__p; p.jogadores.forEach((j, i) => { j.pontos = i ? 2 : p.alvo; }); Object.assign(p, { fase: 'fim', vencedor: 0, t: 0 }); });
+  await tela.evaluate(() => { const p = window.__p; p.jogadores.forEach((j, i) => { j.pontos = i ? 2 : p.alvo; }); Object.assign(p, { fase: 'fim', vencedor: 0, campeao: 0, campeoes: [0, 2, 4], t: 0 }); });
   await tela.waitForFunction(() => window.__atores[0].parent.visible, null, { timeout: 15000 });       // o corte da arena para o podio
   await tela.waitForTimeout(1500);
   await tela.screenshot({ path: path.join(FOTOS, 'podio.png') });
