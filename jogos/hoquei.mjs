@@ -13,6 +13,7 @@ function novoDisco(p, lado) {
 }
 
 export default {
+  semCarta: ['troca'],       // cada um tem o seu lado: trocar de lugar nao vale
   id: 'hoquei', genero: 'gol', nome: 'Hóquei de mesa', dica: 'Bata o disco no gol do outro. Tacada dá um arranque. Primeiro a 3 gols vence!',
   controle: { modo: 'padrao', a: 'TACADA', b: '' }, semPulo: true, rotulo: 'gols', duracao: LIMITE,
 

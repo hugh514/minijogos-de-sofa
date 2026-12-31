@@ -382,7 +382,7 @@
 import * as THREE from '/three/three.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as clonaModelo } from 'three/addons/utils/SkeletonUtils.js';
-import { cartaLiberada, vista, timeNaRodada, criaPartida, configura, passo, entrada, reinicia, registra, pulaPara, descarta as tiraDaRotacao, tempoIntro, aguardando, moedasDaRodada, venceu, timeDe, ehCoop, elegiveis, jogavel, comMinimo, NOITES_COOP, CARTAS, JOGOS, RAIO, ITENS, itemLiberado } from '/logica.mjs';
+import { cartaLiberada, IT_CARTA, vista, timeNaRodada, criaPartida, configura, passo, entrada, reinicia, registra, pulaPara, descarta as tiraDaRotacao, tempoIntro, aguardando, moedasDaRodada, venceu, timeDe, ehCoop, elegiveis, jogavel, comMinimo, NOITES_COOP, CARTAS, JOGOS, RAIO, ITENS, itemLiberado } from '/logica.mjs';
 import { COR, ASSENTOS, chaoDaSala, geoAlmofada, geoVivo, luzAmbiente, objetosDoTapete, sala as montaSala, sofa as montaSofa, sombraContato, texturaTecido } from '/sala.mjs';
 
 const $ = id => document.getElementById(id);
@@ -1662,7 +1662,7 @@ function pulaOuRecomeca() {       // no podio a partida ja acabou: pular vira re
 
 // Versao nova no ar (o servidor avisa): no menu a tela se atualiza sozinha em T_ATUALIZA; no meio da partida so mostra o aviso, e a troca espera o menu ou um clique.
 const T_ATUALIZA = 4000;
-let versaoAberta = null, versaoNova = null, atualizaEm = 0;
+let versaoAberta = null, versaoNova = null, atualizaEm = 0, certezaAte = 0;
 function recarrega() { try { sessionStorage.setItem('atualizou', versaoNova.nota); } catch {} location.reload(); }
 function recebeVersao(m) {
   versaoAberta ??= m.versao;
@@ -1671,15 +1671,19 @@ function recebeVersao(m) {
 }
 setInterval(() => {
   if (!versaoNova) return;
-  if (iniciou) atualizaEm = 0; else atualizaEm ||= performance.now() + T_ATUALIZA;
-  poe('atualiza', iniciou ? '<b>Nova versão pronta</b><small>Entra no fim da partida. Ou clique aqui</small>' : `<b>Nova versão do jogo</b>${versaoNova.nota ? `<small>${limpa(versaoNova.nota)}</small>` : ''}<small>Atualizando...</small>`);
+  const podio = naRevanche() && p.t > T_PODIO + 8;       // no podio, depois de dar tempo de ver o resultado e pedir revanche, tambem pode trocar
+  if (iniciou && !podio) atualizaEm = 0; else atualizaEm ||= performance.now() + T_ATUALIZA;
+  if (performance.now() > certezaAte) certezaAte = 0;
+  poe('atualiza', certezaAte ? '<b>A partida vai recomeçar do zero</b><small>Clique de novo para atualizar mesmo assim</small>' : iniciou && !podio ? '<b>Nova versão pronta</b><small>Entra sozinha no fim da partida</small>' : `<b>Nova versão do jogo</b>${versaoNova.nota ? `<small>${limpa(versaoNova.nota)}</small>` : ''}<small>Atualizando...</small>`);
   $('atualiza').classList.toggle('curto', iniciou);
   if (atualizaEm && performance.now() >= atualizaEm) recarrega();
 }, 500);
-$('atualiza').onclick = () => { if (versaoNova) recarrega(); };
+$('atualiza').onclick = () => { if (!versaoNova) return; if (iniciou && !certezaAte) certezaAte = performance.now() + 5000; else recarrega(); };
 try { const nota = sessionStorage.getItem('atualizou'); sessionStorage.removeItem('atualizou'); if (nota !== null) { poe('atualiza', `<b>Jogo atualizado</b>${nota ? `<small>${limpa(nota)}</small>` : ''}`); $('atualiza').hidden = false; setTimeout(() => { $('atualiza').hidden = !versaoNova; }, 12000); } } catch {}
 
-new EventSource('/eventos').onmessage = e => {
+const eventos = new EventSource('/eventos');
+eventos.onopen = () => { mandado = ''; };       // servidor voltou sem memoria: manda de novo o estado dos celulares
+eventos.onmessage = e => {
   const m = JSON.parse(e.data);
   if (m.versao) return recebeVersao(m);
   if (m.perfil) return aplicaPerfil(m.perfil);
@@ -1712,7 +1716,7 @@ new EventSource('/eventos').onmessage = e => {
 const PARAMETRO_ROBO = new URLSearchParams(location.search).get('bot');
 const NOME_ROBO = (textoSeguro(PARAMETRO_ROBO ?? '', 10) + ' robô').trim().replace(/^r/, 'R');
 let roboLigado = PARAMETRO_ROBO !== null;
-const robo = { n: 0, nb: 0, nop: 0, x: 0, y: 0, prox: 0, intro: 0, lugar: -1 };       // lugar -1: sem lugar (desligado ou os dois lugares tem gente)
+const robo = { n: 0, nb: 0, nop: 0, ni: 0, x: 0, y: 0, prox: 0, intro: 0, lugar: -1 };       // lugar -1: sem lugar (desligado ou os dois lugares tem gente)
 const celularReal = [0, 0];       // ultima vez que um celular de verdade falou dos lugares 1 e 2: o robo senta no que sobrar
 const temCelular = (i, agora) => !!celularReal[i] && agora - celularReal[i] < 2000;
 function roboLevanta(agora) {       // o robo larga o lugar; so solta o controle e o nome se nao ha celular de verdade ali
@@ -1742,7 +1746,7 @@ function roboJoga(agora) {
   const eu = p.jogadores[i], rival = p.jogadores[p.duelo ? p.duelo.find(k => k !== i) ?? 1 - i : 1 - i];
   if (!iniciou || !eu || pausado || ajustesAberto || agora < robo.prox) return;
   robo.prox = agora + 450;
-  const m = { x: 0, y: 0, d: false, b: false, n: robo.n, nb: robo.nb, op: 0, nop: robo.nop };
+  const m = { x: 0, y: 0, d: false, b: false, n: robo.n, nb: robo.nb, op: 0, nop: robo.nop, ni: robo.ni };
   if (p.fase === 'intro') {       // le a explicacao por 2,5 s, pega a primeira carta se tiver e diz que entendeu
     robo.intro ||= agora;
     if (agora - robo.intro < 2500) return;
@@ -1752,6 +1756,7 @@ function roboJoga(agora) {
   robo.intro = 0;
   if (p.fase !== 'jogando') return entrada(p, i, m);
   const sorte = Math.random;
+  if (cartaLiberada(p, i) && sorte() < 0.2) { m.it = IT_CARTA; m.ni = ++robo.ni; }       // usa a carta de acao que pegou
   if (sorte() < 0.5) {       // muda de rumo: metade das vezes vai para o rival, senao volta para o meio ou passeia
     const alvo = sorte() < 0.5 && Number.isFinite(rival?.x) ? rival : { x: (sorte() - 0.5) * 6, z: (sorte() - 0.5) * 6 };
     const dx = alvo.x - (eu.x ?? 0), dz = alvo.z - (eu.z ?? 0), dist = Math.hypot(dx, dz) || 1;
@@ -2837,7 +2842,10 @@ function cartaCelular(i) {
   const j = p.jogadores[i], k = cartaDe(j.carta);
   return k ? { id: k.id, nome: k.nome, cor: VISUAL_CARTA[k.id]?.[0], acao: k.acao, usada: k.acao && j.cartaUsada, usos: k.acao ? Math.max(0, 1 + (j.embalo ?? 0) - (j.cartaUsos ?? 0)) : undefined, pode: k.acao && cartaLiberada(p, i) } : undefined;
 }
-const fraseOferta = i => ['Escolha sua carta', 'Você está no embalo: 2 usos e vitória vale mais 1', 'Embalo total: 3 usos, e vencer rouba ponto do líder'][p.jogadores[i].embalo ?? 0];
+const fraseOferta = i => {
+  const { embalo = 0, oferta } = p.jogadores[i], usa = oferta?.some(id => cartaDe(id)?.acao);
+  return embalo > 1 ? `Embalo total: ${usa ? '3 usos, e ' : ''}vencer rouba ponto do líder` : embalo ? `Você está no embalo: ${usa ? '2 usos e ' : ''}vitória vale mais 1` : 'Escolha sua carta';
+};
 function ofertaCelular(i) {
   const lista = p.jogadores[i].oferta?.map(cartaDe).filter(Boolean) ?? [];
   if (!lista.length || p.fase !== 'intro') return null;
@@ -2927,7 +2935,7 @@ function mandaCelulares(agora) {
     else if (naRevanche()) Object.assign(e, celularDoPodio(i));
     else if (fimRodada) Object.assign(e, { modo: 'espera', texto: fraseDoFim(i), opcoes: undefined });
     e.carta = cartaCelular(i);
-    e.partida = iniciou || undefined;
+    e.partida = iniciou && !atualizaEm || undefined;       // na hora de atualizar os celulares trocam junto
     e.embalo = p.fase === 'intro' || p.fase === 'jogando' ? p.jogadores[i].embalo || undefined : undefined;
     e.it = itensCelular(i);
     e.provoca = provocador === i && (fimRodada || p.fase === 'intro') || undefined;

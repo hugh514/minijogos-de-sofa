@@ -165,6 +165,7 @@ function chao(p, d, b) {
 }
 
 export default {
+  semCarta: ['troca'],       // cada um tem o seu lado: trocar de lugar nao vale
   id: 'volei-balao-festa', genero: 'reflexo', nome: 'Balão não pode cair',
   dica: 'Corra até o balão e aperte Bate para mandá-lo longe: se ele cair na sua área, você perde uma vida!',
   festa: { min: 2, max: 4, modos: ['vs', 'times'] },

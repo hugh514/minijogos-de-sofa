@@ -146,13 +146,15 @@ export function embaloDe(p, i) {
 }
 // Paga o bonus de quem venceu embalado. O ponto da rodada ja foi dado; ganhou = indices de quem venceu.
 function pagaEmbalo(p, ganhou, antes) {
-  const nivel = Math.max(0, ...ganhou.map(i => p.jogadores[i].embalo ?? 0));
+  const embalados = ganhou.filter(i => p.jogadores[i].embalo > 0), nivel = Math.max(0, ...embalados.map(i => p.jogadores[i].embalo));
   if (!nivel) return;
-  for (const i of ganhou) p.jogadores[i].pontos = Math.min(p.alvo, p.jogadores[i].pontos + 1);
-  if (nivel < 2) { p.anuncios.push({ tipo: 'embalo', quem: ganhou[0] }); return; }
-  const topo = Math.max(...antes), de = [...antes.keys()].filter(k => !ganhou.includes(k) && antes[k] === topo && topo > 0);
+  for (const i of embalados) p.jogadores[i].pontos = Math.min(p.alvo, p.jogadores[i].pontos + 1);
+  const quem = embalados.find(i => p.jogadores[i].embalo === nivel), topo = Math.max(...antes), junto = p.modo === 'times' && p.n !== MAX_JOGADORES;
+  // so perde quem jogou a rodada; em Duplas de 4 o placar e da dupla, entao os dois perdem mesmo quando so um jogou
+  const de = nivel < 2 ? [] : [...antes.keys()].filter(k => !ganhou.includes(k) && (junto || naRodada(p, k)) && antes[k] === topo && topo > 0);
+  if (!de.length) { p.anuncios.push({ tipo: 'embalo', quem }); return; }
   for (const k of de) p.jogadores[k].pontos--;
-  p.anuncios.push({ tipo: 'roubo', quem: ganhou[0], de });
+  p.anuncios.push({ tipo: 'roubo', quem, de });
 }
 
 // ---------- cartas de poder: quem perde uma rodada escolhe 1 de 3 cartas, que vale so na rodada seguinte ----------
@@ -225,7 +227,7 @@ export function itemLiberado(p, i, id) {
 // Rival que leva o item: joga a rodada, esta de pe, nao e parceiro (Duplas) e nao esta imune. Empate vai para o proximo na roda depois de quem jogou.
 function alvoDoItem(p, i) {
   const js = p.jogadores, n = js.length, eu = js[i], roda = k => (k - i + n) % n;
-  const rivais = [...js.keys()].filter(k => k !== i && naRodada(p, k) && js[k].vivo && !(js[k].imuneItem > 0) && (p.modo !== 'times' || timeDe(p, k) !== timeDe(p, i)));
+  const rivais = [...js.keys()].filter(k => k !== i && naRodada(p, k) && js[k].vivo && !(js[k].imuneItem > 0) && (p.modo !== 'times' || timeNaRodada(p, k) !== timeNaRodada(p, i)));
   const nota = deJoystick(p.jogo) ? k => -Math.hypot(js[k].x - eu.x, js[k].z - eu.z) : k => js[k].pontos;
   return rivais.sort((a, b) => nota(b) - nota(a) || roda(a) - roda(b))[0] ?? -1;
 }
@@ -262,7 +264,7 @@ export function cartaLiberada(p, i) {
 export function usaCarta(p, i) {
   if (!cartaLiberada(p, i)) return false;
   const eu = p.jogadores[i], { id, alvo } = CARTA[eu.carta], dist = j => Math.hypot(j.x - eu.x, j.z - eu.z);
-  const rivais = [...p.jogadores.keys()].filter(k => k !== i && naRodada(p, k) && p.jogadores[k].vivo && (p.modo !== 'times' || timeDe(p, k) !== timeDe(p, i)))
+  const rivais = [...p.jogadores.keys()].filter(k => k !== i && naRodada(p, k) && p.jogadores[k].vivo && (p.modo !== 'times' || timeNaRodada(p, k) !== timeNaRodada(p, i)))
     .sort((a, b) => dist(p.jogadores[a]) - dist(p.jogadores[b]));
   if (alvo && !rivais.length) return false;
   let bloqueado = false;

@@ -89,6 +89,7 @@ function textos(p, r) {
 }
 
 export default {
+  semCarta: ['troca'],       // cada um tem o seu lado: trocar de lugar nao vale
   id: 'queimada-festa', genero: 'mira', nome: 'Queimada na festa', dica: 'Pegue a bola e arremesse nos rivais, e quem sobrar com vidas vence.',
   festa: { min: 2, max: 4, modos: ['vs', 'times'] },
   controle: { modo: 'padrao', a: 'Joga', b: 'Pula' }, semDash: true, rotulo: 'vidas', duracao: LIMITE,
