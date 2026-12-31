@@ -260,14 +260,14 @@ test('servidor: /in repassa o item usado (it de 0 a 15 e contador ni inteiro) e 
 test('servidor: tela e celulares recebem a versao do jogo ao entrar, e o aviso quando ela muda com o jogo aberto', async () => {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'almofadada-versao-')), arq = path.join(pasta, 'NOVIDADES.txt');
   fs.writeFileSync(arq, 'Primeira\nsegunda linha nao vai\n');
-  const outro = spawn(process.execPath, ['server.js'], { env: { ...process.env, PORT: String(PORT + 1), DADOS: pasta, NOVIDADES: arq }, stdio: 'ignore' });
+  const outro = spawn(process.execPath, ['server.js'], { env: { ...process.env, PORT: String(PORT + 7), DADOS: pasta, NOVIDADES: arq }, stdio: 'ignore' });
   try {
-    for (let k = 0; k < 40; k++) { try { await fetch(`http://127.0.0.1:${PORT + 1}/ip`); break; } catch { await espera(100); } }
-    const tela = escuta('/eventos', PORT + 1), cel = escuta('/eventos-c?j=2', PORT + 1); await espera(200);
+    for (let k = 0; k < 40; k++) { try { await fetch(`http://127.0.0.1:${PORT + 7}/ip`); break; } catch { await espera(100); } }
+    const tela = escuta('/eventos', PORT + 7), cel = escuta('/eventos-c?j=2', PORT + 7); await espera(200);
     const v = s => s.msgs.filter(m => m.versao);
     assert.equal(v(tela).length, 1); assert.deepEqual(v(tela), v(cel)); assert.equal(v(tela)[0].nota, 'Primeira');
     fs.writeFileSync(arq, 'x'.repeat(500));
-    for (let k = 0; k < 80 && v(tela).length < 2; k++) await espera(100);
+    for (let k = 0; k < 80 && (v(tela).length < 2 || v(cel).length < 2); k++) await espera(100);
     assert.equal(v(tela).length, 2); assert.deepEqual(v(tela), v(cel));
     assert.notEqual(v(tela)[1].versao, v(tela)[0].versao); assert.equal(v(tela)[1].nota.length, 140);
     tela.fecha(); cel.fecha();
@@ -278,4 +278,12 @@ test('servidor: versao forjada em /tela nao chega ao celular', async () => {
   const cel = escuta('/eventos-c?j=3'); await espera(100); const antes = cel.msgs.filter(m => m.versao).length;
   await pede('POST', '/tela', JSON.stringify({ c: [null, null, { versao: 'x', modo: 'espera' }] })); await espera(150);
   assert.equal(cel.msgs.filter(m => m.versao).length, antes); assert.equal(cel.msgs.at(-1).modo, 'espera'); cel.fecha();
+});
+
+test('servidor: /modo aceita cada modo do menu do celular, e nenhum outro', async () => {
+  const modos = [...fs.readFileSync(new URL('./controle.html', import.meta.url), 'utf8').matchAll(/<button data-m="([a-z]+)"/g)].map(m => m[1]);
+  assert.equal(modos.length, 5);
+  const tela = escuta('/eventos'); await espera(100);
+  for (const modo of [...modos, 'outro']) await pede('POST', '/modo', JSON.stringify({ j: 1, modo, comeca: true }));
+  await espera(150); assert.deepEqual(tela.msgs.filter(m => m.escolha?.comeca).map(m => m.escolha.modo), modos); tela.fecha();
 });

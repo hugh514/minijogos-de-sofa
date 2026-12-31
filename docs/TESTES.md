@@ -8,35 +8,35 @@ Medidos com `npm test` (Node 26, `node --test *.test.mjs jogos/*.test.mjs`), que
 
 | Camada | Arquivos | Testes |
 |---|---|---|
-| Motor | `logica.test.mjs`, `logica-festa.test.mjs`, `cartas.test.mjs`, `embalo.test.mjs`, `repetidos.test.mjs` | 155 + 69 + 12 + 8 + 2 = 246 |
-| Servidor | `server.test.mjs`, `cofre.test.mjs` | 19 + 10 = 29 |
+| Motor | `logica.test.mjs`, `logica-festa.test.mjs`, `cartas.test.mjs`, `embalo.test.mjs`, `repetidos.test.mjs`, `rei.test.mjs` | 155 + 69 + 12 + 8 + 2 + 5 = 251 |
+| Servidor | `server.test.mjs`, `cofre.test.mjs`, `notas.test.mjs` | 20 + 10 + 5 = 35 |
 | Tela e controle, por leitura estática | `tela.test.mjs`, `controle.test.mjs` | 18 + 22 = 40 |
 | Minijogos (unidade, um arquivo por minijogo) | 92 arquivos `jogos/<id>.test.mjs` | 1338 |
 | Trava dos 5 segundos, em todos os minijogos | `jogos/minimo-5s.test.mjs` | 108 |
-| **Total de `npm test`** | | **1761** |
+| **Total de `npm test`** | | **1772** |
 
-Há ainda 15 scripts de navegador em `e2e/`, que não entram nessa conta.
+Há ainda 17 scripts de navegador em `e2e/`, que não entram nessa conta.
 
 Para refazer a medição:
 
 ```bash
-npm test            # o resumo no fim mostra "tests 1761"
+npm test            # o resumo no fim mostra "tests 1772"
 node --test jogos/*.test.mjs   # só os minijogos
 ```
 
-O número muda quando se acrescenta um minijogo. Os 1761 valem para o estado atual do ramo.
+O número muda quando se acrescenta um minijogo. Os 1772 valem para o estado atual do ramo.
 
 ## A pirâmide
 
 ```
               /\
-             /  \     Navegador (Playwright), 15 scripts, sob demanda
+             /  \     Navegador (Playwright), 17 scripts, sob demanda
             /----\
            /      \   Tela e controle por leitura estática, 40 testes
           /--------\
-         /          \ Servidor (processo real, porta de teste), 29 testes
+         /          \ Servidor (processo real, porta de teste), 35 testes
         /------------\
-       /              \ Motor (rotação, modos, pontos), 246 testes
+       /              \ Motor (rotação, modos, pontos), 251 testes
       /----------------\
      /                  \ Minijogos (unidade + fumaça + trava de 5 s), 1049 testes
     /____________________\
@@ -89,7 +89,7 @@ node --test jogos/zumbis-coop.test.mjs                       # um arquivo
 node --test --test-name-pattern="comMinimo" jogos/minimo-5s.test.mjs   # só testes cujo nome casa
 
 npx playwright install chromium    # uma vez
-npm run e2e                        # os 15 scripts de navegador
+npm run e2e                        # os 17 scripts de navegador
 ```
 
 No CI (`.github/workflows/testes.yml`), a cada push e pull request, roda `npm ci --omit=dev` e `npm test` em Ubuntu e Windows, com Node 22. Os testes de navegador ficam de fora do CI e são rodados à mão antes de mesclar algo visual.

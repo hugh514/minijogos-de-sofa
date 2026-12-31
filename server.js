@@ -70,12 +70,39 @@ function guardaCofre(id, perfil) {
   return { v: novo.v };
 }
 
+// Notas dos minijogos: uma por pessoa e por minijogo (0 amei, 1 legal, 2 nao curti). Para fora so sai a contagem, nunca quem votou.
+const ARQ_NOTAS = path.join(PASTA_DADOS, 'notas.json'), MAX_NOTAS = 60;
+const JOGOS_NOTA = new Set(fs.readdirSync(path.join(__dirname, 'jogos')).filter(n => /^[a-z0-9-]+\.mjs$/.test(n)).map(n => n.slice(0, -4)));       // so recebe nota minijogo que existe: os de jogos/ e os que moram no motor
+import('./logica.mjs').then(m => m.JOGOS.forEach(j => JOGOS_NOTA.add(j.id)), e => console.error('Nao consegui listar os minijogos do motor:', e.message));
+const ID_JOGO = /^[a-z0-9-]{1,40}$/;
+const notas = new Map();                        // id do minijogo -> Map(quem -> nota)
+let notasTravadas = false;
+try {
+  for (const [jogo, votos] of JSON.parse(fs.readFileSync(ARQ_NOTAS, 'utf8')))
+    if (ID_JOGO.test(jogo)) notas.set(jogo, new Map(votos.filter(([q, n]) => ID_COFRE.test(q) && [0, 1, 2].includes(n))));
+} catch (e) {
+  if (e.code !== 'ENOENT') { notas.clear(); try { fs.renameSync(ARQ_NOTAS, `${ARQ_NOTAS}.estragado-${Date.now()}`); } catch { notasTravadas = true; } console.error('Nao consegui ler as notas dos minijogos:', e.message); }
+}
+const contaNotas = () => Object.fromEntries([...notas].map(([jogo, v]) => [jogo, [0, 1, 2].map(n => [...v.values()].filter(x => x === n).length)]));
+function guardaNota(m) {
+  if (typeof m?.quem !== 'string' || !ID_COFRE.test(m.quem) || ![0, 1, 2].includes(m.nota) || !JOGOS_NOTA.has(m.jogo)) return false;
+  const votos = notas.get(m.jogo) ?? new Map();
+  if (votos.get(m.quem) === m.nota) return true;
+  votos.delete(m.quem); votos.set(m.quem, m.nota); notas.set(m.jogo, votos);
+  if (votos.size > MAX_NOTAS) votos.delete(votos.keys().next().value);
+  if (!notasTravadas) try { fs.mkdirSync(PASTA_DADOS, { recursive: true }); fs.writeFileSync(ARQ_NOTAS + '.tmp', JSON.stringify([...notas].map(([j, v]) => [j, [...v]]))); fs.renameSync(ARQ_NOTAS + '.tmp', ARQ_NOTAS); }
+  catch (e) { console.error('Nao consegui salvar as notas:', e.message); }
+  const msg = JSON.stringify({ notas: contaNotas() });
+  for (const t of telas) manda(t, msg);
+  return true;
+}
+
 let telas = [];
 const SLOTS = 5;                                // de 1 a 5 jogadores (o Classico usa so os dois primeiros)
 const celulares = Array.from({ length: SLOTS }, () => new Set());       // conexoes SSE de cada jogador
 const perfis = Array(SLOTS).fill(null);         // ultimo perfil (nome e skin) de cada jogador, ja em JSON
 const estado = Array(SLOTS).fill('{}');         // ultimo estado de controle mandado pela tela, por jogador
-const MODOS = ['classico', 'vs', 'times', 'coop'];
+const MODOS = ['classico', 'vs', 'rei', 'times', 'coop'];
 let escolha = null;                             // ultima escolha de modo do anfitriao (Jogador 1), ja em JSON
 
 // Rede de casa costuma ser 192.168; 10.x e 172.16-31 vem depois (VPN tambem usa essas faixas).
@@ -275,6 +302,18 @@ const servidor = http.createServer((req, res) => {
     const p = cofre.get(url.slice(7));
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
     return res.end(JSON.stringify(p ?? null));
+  }
+
+  if (url === '/nota' && req.method === 'POST') {     // o celular diz se gostou do minijogo
+    if (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host) { res.writeHead(403); return res.end(); }
+    let ok = false;
+    leCorpo(req, 200, m => { ok = guardaNota(m); });
+    req.on('end', () => { res.writeHead(ok ? 200 : 400); res.end(); });
+    return;
+  }
+  if (url === '/notas') {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+    return res.end(JSON.stringify(contaNotas()));
   }
 
   if (url === '/modo' && req.method === 'POST') {     // o Jogador 1 (anfitriao) escolhe o modo e manda comecar

@@ -91,15 +91,16 @@
   #opcoes button.sel{outline:5px solid #fff;background:var(--cor);color:var(--tinta)}
   /* menu de modos: so o Jogador 1 (anfitriao) ve, na espera */
   #menu{flex-direction:row;gap:10px;padding:6px 10px 10px;box-sizing:border-box;align-items:stretch;justify-content:stretch}
-  /* deitado: 4 colunas; em pe: lista. Cada cartao tem desenho, nome, linha (ou o motivo da trava) e, no escolhido, quantos minijogos tem */
-  #menuLista{flex:1;min-width:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  #menuLista button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 6px;border-radius:16px;font-size:20px;font-weight:800;line-height:1.05;text-align:center;
+  /* deitado: 3 em cima e 2 embaixo; em pe: lista. Cada cartao tem desenho, nome, linha (ou o motivo da trava) e, no escolhido, quantos minijogos tem */
+  #menuLista{flex:1;min-width:0;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(0,1fr);gap:10px 8px}
+  #menuLista button{grid-column:span 2} #menuLista button:nth-child(n+4){grid-column:span 3}
+  #menuLista button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 10px;border-radius:16px;font-size:20px;font-weight:800;line-height:1.05;text-align:center;
     background:#357e75;box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),0 4px 0 rgba(0,0,0,.5);border:3px solid transparent;transition:transform .15s}
   #menuLista svg.des{width:58px;height:34px;fill:currentColor;opacity:.9}
   #menuLista button small{font-size:14px;font-weight:700;opacity:.8}
   #menuLista button .qtd{font-size:13px;opacity:.95}
   #menuLista button .qtd:empty{display:none}
-  #menuLista button.sel{border-color:#fff;transform:scale(1.06);background:var(--cor);color:var(--tinta)}
+  #menuLista button.sel{border-color:#fff;transform:scale(1.03);background:var(--cor);color:var(--tinta)}
   #menuLista button.trava{filter:grayscale(1);opacity:.5;box-shadow:none}
   #menuLista button.treme{animation:balanca .2s 2}
   @keyframes balanca{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -119,7 +120,8 @@
   #menuGo:active{transform:translateY(4px);box-shadow:none}
   #menuGo:disabled{filter:saturate(.2) brightness(.6)}
   #menuDica{font-size:14px;font-weight:700;text-align:center;min-height:2.4em;opacity:.9}
-  @media (orientation:portrait){ #menu{flex-direction:column} #menuLista{grid-template-columns:1fr} #menuLista button{flex-direction:row;flex-wrap:wrap;gap:2px 10px;justify-content:flex-start;text-align:left} #menuLado{width:auto} #menuGo{min-height:70px} }
+  @media (orientation:landscape) and (max-height:400px){ #menuLista button{font-size:18px;line-height:1;gap:1px;padding:4px 10px 8px} #menuLista svg.des{width:44px;height:22px;flex:none} #menuLista button small{font-size:13px} }
+  @media (orientation:portrait){ #menu{flex-direction:column} #menuLista{grid-template-columns:1fr} #menuLista button,#menuLista button:nth-child(n+4){grid-column:auto} #menuLista button.sel{transform:none} #menuLista button{padding:6px 16px;flex-direction:row;flex-wrap:wrap;gap:2px 10px;justify-content:flex-start;text-align:left} #menuLado{width:auto} #menuGo{min-height:70px} }
   #espera{font-size:22px;text-align:center;padding:0 20px;flex-direction:column;justify-content:center;gap:10px}
   #esperaTx{display:flex;align-items:center;gap:12px;opacity:.85;font-weight:700}
   #esperaTx .carinha{font-size:44px;animation:respira 2s ease-in-out infinite}
@@ -128,6 +130,11 @@
   #esperaTx .visto .ic{width:28px;height:28px;stroke-width:3}
   @keyframes mola{0%{transform:scale(.2)}}
   @keyframes respira{50%{transform:translateY(-5px)}}
+  #gostou{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:20px;font-weight:700} #gostou[hidden]{display:none}
+  #gostou div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px} #espera.pergunta #esperaTx,#espera.pergunta #nomeIni{display:none} #espera.pergunta{gap:16px} #espera.pergunta #torcer,#espera.pergunta #visual{min-height:52px;padding:6px 20px;font-size:20px}
+  #gostou button{min-height:52px;padding:4px 14px 4px 10px;border:0;border-radius:16px;background:var(--creme);color:#4a1426;font:inherit;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;outline:2px dashed #8a294266;outline-offset:-6px;box-shadow:0 5px 0 #b59a6a}
+  #gostou svg{width:28px;height:28px;flex:none;fill:var(--cn);stroke:#4a1426;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
+  #gostou button:active,#gostou button.sel{transform:translateY(4px);box-shadow:0 1px 0 #b59a6a,0 0 0 4px var(--cn)}
   #espera .fila{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
   #nomeIni{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:18px;font-weight:800}
   #nomeIni[hidden]{display:none}
@@ -433,6 +440,7 @@
     <div id="menuLista">
       <button data-m="classico" style="--cor:#2f7df6;--tinta:#fff"><svg class="des" viewBox="0 0 58 34" aria-hidden="true"><circle cx="17" cy="19" r="10"/><circle cx="41" cy="19" r="10"/><path d="M26 6l3 4 3-4" stroke="currentColor" stroke-width="2.5" fill="none"/></svg><b>Duelo</b><small class="lin"></small><small class="qtd"></small></button>
       <button data-m="vs" style="--cor:#f0458f;--tinta:#fff"><svg class="des" viewBox="0 0 58 34" aria-hidden="true"><circle cx="9" cy="12" r="6.5"/><circle cx="25" cy="24" r="6.5"/><circle cx="36" cy="9" r="6.5"/><circle cx="50" cy="23" r="6.5"/></svg><b>Cada um por si</b><small class="lin"></small><small class="qtd"></small></button>
+      <button data-m="rei" style="--cor:#e0a100;--tinta:#241600"><svg class="des" viewBox="0 0 58 34" aria-hidden="true"><path d="M14 28 11 9l10 8 8-13 8 13 10-8-3 19z"/></svg><b>Rei do sofá</b><small class="lin"></small><small class="qtd"></small></button>
       <button data-m="times" style="--cor:#ff7a1a;--tinta:#1a0c00"><svg class="des" viewBox="0 0 58 34" aria-hidden="true"><circle cx="8" cy="19" r="6.5"/><circle cx="20" cy="19" r="6.5"/><circle cx="38" cy="19" r="6.5"/><circle cx="50" cy="19" r="6.5"/></svg><b>Duplas</b><small class="lin"></small><small class="qtd"></small></button>
       <button data-m="coop" style="--cor:#35c26b;--tinta:#06210f"><svg class="des" viewBox="0 0 58 34" aria-hidden="true"><path d="M8 24H50" stroke="currentColor" stroke-width="3"/><circle cx="8" cy="16" r="6.5"/><circle cx="22" cy="16" r="6.5"/><circle cx="36" cy="16" r="6.5"/><circle cx="50" cy="16" r="6.5"/></svg><b>Todos juntos</b><small class="lin"></small><small class="qtd"></small></button>
     </div>
@@ -440,6 +448,10 @@
   </div>
   <div class="area" id="espera"><div id="esperaTx"><i class="carinha"></i><span class="visto"><svg class="ic"><use href="#i-check"/></svg></span><span id="esperaMsg">De olho na TV</span></div>
     <div id="nomeIni" hidden><span>Como te chamam?</span><input id="nomeNovo" maxlength="10" placeholder="Seu nome" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button id="bora">Bora</button><button id="depois" class="leve">Depois eu ponho</button></div>
+    <div id="gostou" hidden><span>Gostou de <b id="gostouNome"></b>?</span><div>
+      <button data-n="0" style="--cn:#f0458f"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/></svg>Amei</button>
+      <button data-n="1" style="--cn:#e9a82b"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.700 2.400 2.400 4 2.400s3-.7 4-2.400M9 9.500h.01M15 9.500h.01"/></svg>Legal</button>
+      <button data-n="2" style="--cn:#8fb8b2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.500 15.500h7M9 9.500h.01M15 9.500h.01"/></svg>Não curti</button></div></div>
     <div class="fila"><button id="torcer">Torcer</button><button id="visual">Mexer no visual</button></div></div>
 </div>
 <div id="pausaCel" hidden>
@@ -1356,6 +1368,32 @@ function quadro(agora) {
 
 // ---------- o que a tela do PC manda: modo do controle, rotulos, texto secreto, opcoes, premio ----------
 let jogando = false, versao = null, vibra, vibN = null, vibBase = false;
+// Nota do minijogo que acabou: pergunta uma vez por minijogo (a resposta fica neste celular) e o PC guarda uma nota por pessoa.
+// Divide a tela com Tire onda e Torcer. So conta toque dado depois de 0,7 s sem tocar (quem ainda martela o botao da rodada nao vota sem querer) e a resposta pode ser trocada por 4 s.
+let gostouId = '', gostouEm = 0, gostouFim = 0;
+const chaveNotas = () => 'notas-' + perfil.id;       // da pessoa, nao do aparelho
+const notasMinhas = () => { try { const n = JSON.parse(localStorage.getItem(chaveNotas())); return Array.isArray(n) ? n.slice(-300) : []; } catch { return []; } };
+const pintaGostou = () => { $('gostou').hidden = !gostouId; $('espera').classList.toggle('pergunta', !!gostouId); };
+function mostraGostou(g) {
+  const id = typeof g?.id === 'string' && /^[a-z0-9-]{1,40}$/.test(g.id) ? g.id : '';
+  if (id === gostouId || (id && notasMinhas().includes(id))) return;
+  clearTimeout(gostouFim); gostouId = id; gostouEm = performance.now();
+  for (const b of document.querySelectorAll('#gostou button')) b.classList.remove('sel');
+  if (id) $('gostouNome').textContent = textoSeguro(g.nome, 40);
+  pintaGostou();
+}
+for (const bt of document.querySelectorAll('#gostou button')) bt.addEventListener('click', async () => {
+  const jogo = gostouId;
+  if (!jogo) return;
+  if (performance.now() - gostouEm < 700) { gostouEm = performance.now(); return; }       // ainda martelando: so vale depois de uma pausa
+  treme(30);
+  const ok = await fetch('/nota', { method: 'POST', body: JSON.stringify({ quem: perfil.id, jogo, nota: +bt.dataset.n }) }).then(r => r.ok, () => false);
+  if (!ok) return treme([30, 60, 30]);       // sem rede: a pergunta continua
+  try { localStorage.setItem(chaveNotas(), JSON.stringify([...new Set([...notasMinhas(), jogo])])); } catch {}
+  if (jogo !== gostouId) return;
+  for (const b of document.querySelectorAll('#gostou button')) b.classList.toggle('sel', b === bt);
+  clearTimeout(gostouFim); gostouFim = setTimeout(() => { gostouId = ''; pintaGostou(); }, 4000);
+});
 // Versao nova no ar: fora da partida o celular avisa e se atualiza sozinho; na partida o aviso fica no topo e espera o toque (ou o menu).
 let versaoNova = false, naPartida = false, atualizaEm = 0;
 function recarrega() { try { sessionStorage.setItem('atualizou', '1'); } catch {} location.reload(); }
@@ -1398,6 +1436,7 @@ function aplica(s) {
   $('espera').classList.toggle('pronto', s.pronto === true);
   $('esperaMsg').textContent = s.pronto === true ? 'Entendido. De olho na TV' : 'De olho na TV';
   $('nomeIni').hidden = !pedeNome || modo !== 'espera';
+  mostraGostou(s.gostou);
   mostraPausa(s.pausa && typeof s.pausa === 'object' ? s.pausa : null);
   const cartas = Array.isArray(s.cartas) ? s.cartas : null;      // opcoes que sao cartas de poder: nome, dica e cor
   const coresOp = Array.isArray(s.coresOp) ? s.coresOp : null, linha = s.linha === true;
@@ -1523,7 +1562,7 @@ function mandaModo(modo, comeca) {
 // Se a sala passa a trazer outro modo (outro aparelho do J1, a tela), a escolha local acompanha.
 let escolhaLocal = 'classico', modoDaSala = null, salaAtual = {}, autoVisto = null, onVisto = [];
 let parLocal = 3, parDaSala = null;       // Duplas: lugar (2, 3 ou 4) de quem joga com o Jogador 1; vale o toque local, e acompanha a sala quando ela muda
-const LINHA_MODO = { classico: '2 jogadores', vs: '2 a 5', times: '4 ou 5', coop: '2 a 5' };
+const LINHA_MODO = { classico: '2 jogadores', vs: '2 a 5', rei: '2 a 5', times: '4 ou 5', coop: '2 a 5' };
 const objeto = v => v && typeof v === 'object' ? v : {};
 function pintaMenu() {
   const faltas = objeto(salaAtual.faltas), qtd = objeto(salaAtual.qtd);       // o que impede cada modo agora e quantos minijogos tem (a tela decide)
