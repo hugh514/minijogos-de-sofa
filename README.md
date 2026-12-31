@@ -53,6 +53,7 @@ São 102 minijogos. Cada um declara com quais brincadeiras e quantos jogadores f
 | **Cada um por si** | 2 a 5 | Todos contra todos. Com 5 no sofá, a cada rodada um descansa (rodízio) e os outros quatro jogam. O minijogo diz quem venceu a rodada, e só ele pontua. | 41 feitos para a Festa (com 3, 4 ou 5 jogadores). Com 2 jogadores, esses 41 mais os 14 do Duelo que não têm versão para a turma, 55 |
 | **Duplas** | 4 ou 5 | O Jogador 1 toca no celular em quem joga com ele (sem escolher, Jogador 1 e 3 contra 2 e 4). O ponto é do time. Com 5 no sofá um descansa por rodada, as duplas mudam a cada rodada e o ponto é de cada um da dupla vencedora. Nos minijogos do Duelo joga um de cada dupla, em revezamento (cada um enfrenta os dois da outra dupla), e o parceiro torce pelo celular. | Com 4: 43 feitos para a Festa mais os do Duelo sem versão para a turma, 56. Com 5: os 43 da Festa |
 | **Rei do sofá** | 2 a 5 | Quem vence toma o trono (1 ponto) e quem vence sentado nele defende (2 pontos). Vai até 8. | Os mesmos de Cada um por si |
+| **Tabuleiro** | 2 a 5 | Depois de cada minijogo todos jogam o dado pelo celular e andam no caminho de almofadas. Quem venceu joga o dado grande, e só ele entra na última casa. O primeiro no sofá leva. | Os mesmos de Cada um por si |
 | **Todos juntos** | 2 a 5 | Cooperativo contra o jogo, em 5 noites. A equipe vence a partida se vencer mais da metade delas. | 11 |
 
 Os números acima são os do código atual: 48 minijogos do Duelo, mais 54 feitos para a Festa (41 de Cada um por si e Duplas, 2 só de Duplas e 11 de Todos juntos), que somam os 102. A versão do Duelo e a da turma do mesmo minijogo nunca saem na mesma brincadeira. Para conferir:
@@ -93,7 +94,7 @@ Os números atuais, medidos no código:
 - **Mais de 1750 testes** em `npm test` (motor, servidor, leitura estática da tela e do controle, e um arquivo por minijogo), em cerca de 3 minutos.
 - **11 especificações**, com critérios de aceite ligados aos testes. Onde não há teste automatizado, a tabela diz isso.
 - **5 registros de decisão** (ADR).
-- **17 scripts de navegador** em `e2e/`, rodados à mão com `npm run e2e`. Eles não fazem parte do CI.
+- **18 scripts de navegador** em `e2e/`, rodados à mão com `npm run e2e`. Eles não fazem parte do CI.
 - O CI (`.github/workflows/testes.yml`) roda `npm test` em Ubuntu e Windows a cada push e pull request.
 
 Onde ler mais:

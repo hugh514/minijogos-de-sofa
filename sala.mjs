@@ -302,12 +302,67 @@ export function sala() {       // parede, rodape, janela, quadros, luzinhas, aba
   v.add(em(malha(new THREE.CylinderGeometry(1.05, 0.75, 1.7, 28), COR.tomate), 0, 0.85, 0));
   for (let k = 0; k < 13; k++) { const f = em(malha(new THREE.SphereGeometry(1, 16, 10), k % 3 ? 0x4b8b57 : 0x69a765, { roughness: 0.75 }), 0, 1.7, 0), h = new THREE.Group(); f.scale.set(0.34, 1.35, 0.08); f.position.y = 1.35; h.add(f); h.position.y = 1.55; h.rotation.set(0, k * 2.4, 0.25 + (k % 4) * 0.24, 'YXZ'); v.add(h); }
   // no chao: pipoca, controle e almofada jogada
-  const chaoCom = (nome, esc, x, z, ry, cor) => { const [o, raio] = OBJETOS[nome](r, cor); o.scale.multiplyScalar(esc); o.position.y *= esc; o.rotation.y += ry; const f = new THREE.Group(); f.add(o); em(sombraContato(raio * esc * 1.5, 0.45), 0, 0.02, 0, f); em(f, x, 0.12, z, g); };
+  const trecos = g.userData.trecos = new THREE.Group(); g.add(trecos);       // o que ficou jogado no tapete: sai da frente quando o tabuleiro entra
+  const chaoCom = (nome, esc, x, z, ry, cor) => { const [o, raio] = OBJETOS[nome](r, cor); o.scale.multiplyScalar(esc); o.position.y *= esc; o.rotation.y += ry; const f = new THREE.Group(); f.add(o); em(sombraContato(raio * esc * 1.5, 0.45), 0, 0.02, 0, f); em(f, x, 0.12, z, trecos); };
   chaoCom('pipoca', 0.3, 7.7, 4, 0.4); chaoCom('controle', 0.36, -0.6, 5.4, 0.35, COR.petroleo); chaoCom('almofada', 0.45, -6.6, 4.6, 0.5, COR.petroleo); chaoCom('livros', 0.3, 3.4, 5.6, -0.4);
   em(sombraContato(10, 0.6), 0, 0.14, -0.4, g).scale.y = 0.42;
   g.userData.anima = t => {
     tv.intensity = 48 + Math.sin(t * 2.3) * 8 + Math.sin(t * 7.1 + 1) * 5; tv.color.setHSL(0.6 + Math.sin(t * 0.45) * 0.05, 0.75, 0.72);
     lamp.forEach((b, k) => { b.material.emissiveIntensity = 1.15 + Math.sin(t * 1.4 + k * 2.1) * 0.35; });
   };
+  return g;
+}
+
+// ---------- tabuleiro: um caminho de almofadas costurado no tapete, da ponta da sala ate o sofa ----------
+const FILA = 8, TOPO_CASA = 0.62;
+// Onde fica cada casa: vai e volta em filas de 8 ate a frente do sofa; a ultima e o proprio assento.
+export function posCasa(k, total) {
+  if (k >= total) return { x: 5.3, y: 2.12, z: 0.5 };
+  const fila = Math.floor(k / FILA), col = k % FILA;
+  return { x: (fila % 2 ? FILA - 1 - col : col) * 2.5 - 8.75, y: TOPO_CASA, z: 10.6 - fila * 3 };
+}
+// Desenhos das casas especiais, num quadro de 128: mola, furo na costura, embalo (raio) e ima.
+const ESTAMPA = {
+  mola: [0x4f9a5c, x => { x.beginPath(); for (let k = 0; k <= 4; k++) { const y = 98 - k * 15; x.moveTo(38, y); x.lineTo(90, y - 8); } x.stroke(); x.beginPath(); x.moveTo(44, 30); x.lineTo(64, 12); x.lineTo(84, 30); x.stroke(); }],
+  furo: [0x4a2436, x => { x.beginPath(); x.moveTo(26, 42); x.lineTo(48, 62); x.lineTo(40, 78); x.lineTo(70, 74); x.lineTo(66, 96); x.lineTo(102, 84); x.stroke(); for (const [a, b] of [[34, 62], [54, 84], [84, 96]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(a + 12, b - 20); x.stroke(); } }],
+  embalo: [0xe0a02e, x => { x.beginPath(); x.moveTo(74, 14); x.lineTo(34, 72); x.lineTo(60, 72); x.lineTo(50, 114); x.lineTo(94, 52); x.lineTo(67, 52); x.closePath(); x.fill(); }],
+  ima: [0xc2412f, x => { x.lineWidth = 20; x.lineCap = 'butt'; x.beginPath(); x.moveTo(38, 28); x.lineTo(38, 66); x.arc(64, 66, 26, Math.PI, 0, true); x.lineTo(90, 28); x.stroke(); x.lineWidth = 6; x.strokeStyle = '#c2412f'; x.beginPath(); x.moveTo(24, 46); x.lineTo(104, 46); x.stroke(); }],
+};
+export function tabuleiro(total, efeitos) {
+  const g = new THREE.Group(), pano = tecido(2);
+  em(macio(24, 0.14, 11.6, COR.creme, 0.07, tecido(9, 4)), 0, 0.09, 7.6, g).castShadow = false;
+  em(macio(23.2, 0.14, 10.8, COR.petroleo, 0.07, tecido(9, 4)), 0, 0.12, 7.6, g).castShadow = false;
+  const linha = Array.from({ length: total }, (_, k) => { const c = posCasa(k, total); return new THREE.Vector3(c.x, 0.22, c.z); });
+  linha.push(new THREE.Vector3(5.3, 0.22, 2.2));
+  for (let k = 1; k < linha.length; k++) for (let q = 1; q < 6; q++) {       // pesponto entre uma casa e a outra
+    const m = em(macio(0.3, 0.05, 0.12, COR.creme, 0.02), 0, 0, 0, g); m.castShadow = false;
+    m.position.lerpVectors(linha[k - 1], linha[k], q / 6); m.rotation.y = -Math.atan2(linha[k].z - linha[k - 1].z, linha[k].x - linha[k - 1].x);
+  }
+  const corpo = geoAlmofada(1.06, 32), vivo = geoVivo(1.06, 0.06), plano = new THREE.CircleGeometry(0.72, 28);
+  for (let k = 0; k < total; k++) {
+    const { x, z } = posCasa(k, total), tipo = efeitos[k], [cor, pinta] = ESTAMPA[tipo] ?? [k % 2 ? 0xead7b0 : 0xd9b98a], casa = em(new THREE.Group(), x, 0.36, z, g);
+    casa.rotation.set(-Math.PI / 2, 0, k % 2 ? 0.05 : -0.05);
+    const a = malha(corpo, cor, pano); a.scale.z = 0.27; const v = malha(vivo, new THREE.Color(cor).multiplyScalar(0.6), { roughness: 0.9 });
+    const t = textura(128, 128, q => {
+      q.strokeStyle = q.fillStyle = tipo ? '#fff6e0' : '#7a4a2ab0'; q.lineWidth = 9; q.lineCap = q.lineJoin = 'round';
+      if (tipo) return pinta(q);
+      q.font = '800 72px "Baloo 2",system-ui,sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(k || 'ir', 64, 70);
+    });
+    const e = em(new THREE.Mesh(plano, new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.95, depthWrite: false })), 0, 0, 0.3, casa); e.receiveShadow = true;
+    casa.add(a, v);
+  }
+  return g;
+}
+// Dado de espuma. valor vira a face para a frente do grupo; as faces somam 7, como num dado de verdade.
+const PONTOS_DADO = { 1: [[0, 0]], 2: [[-1, 1], [1, -1]], 3: [[-1, 1], [0, 0], [1, -1]], 4: [[-1, 1], [1, 1], [-1, -1], [1, -1]], 5: [[-1, 1], [1, 1], [0, 0], [-1, -1], [1, -1]], 6: [[-1, 1], [1, 1], [-1, 0], [1, 0], [-1, -1], [1, -1]] };
+export const FACE_DADO = { 1: [0, 0], 6: [0, Math.PI], 2: [0, -Math.PI / 2], 5: [0, Math.PI / 2], 3: [Math.PI / 2, 0], 4: [-Math.PI / 2, 0] };       // giro (x, y) que traz a face para a frente
+export function dado(cor, tinta) {
+  const g = new THREE.Group(), bola = new THREE.CircleGeometry(0.1, 16), mt = new THREE.MeshStandardMaterial({ color: tinta, roughness: 0.8 });
+  g.add(macio(1, 1, 1, cor, 0.17, tecido(1)));
+  for (const [v, lista] of Object.entries(PONTOS_DADO)) {
+    const face = new THREE.Group(), [rx, ry] = FACE_DADO[v]; face.rotation.set(-rx, -ry, 0);
+    for (const [x, y] of lista) em(new THREE.Mesh(bola, mt), x * 0.24, y * 0.24, 0.505, face);
+    g.add(face);
+  }
   return g;
 }
