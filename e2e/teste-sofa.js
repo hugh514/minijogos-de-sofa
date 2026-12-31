@@ -113,6 +113,8 @@ const erros = [];
   await tela.screenshot({ path: path.join(FOTOS, 'podio.png') });
   await folgas('podio', [1, 2, 3, 4, 5]);
   console.log('ok aceno e comemoracao: mao livre de chapeu e de pet');
+  await tela.evaluate(() => window.__veste({ j: 2, nome: 'T2', cor: 2, chapeu: 8, pet: 2, rastro: 0 }));       // o mesmo pet de quem vai voltar: pet trocado nasceria novo e esconderia o defeito
+  await tela.waitForTimeout(400);
   await fones[1].context().close();
   await tela.waitForTimeout(3500);
   await tela.keyboard.press('v');
