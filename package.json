@@ -1,6 +1,6 @@
 {
   "name": "minijogos-de-sofa",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Party game 3D para jogar no PC usando o celular como controle. Rede local, sem app, sem internet.",
   "main": "server.js",
   "scripts": {
